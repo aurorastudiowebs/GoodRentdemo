@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import { DICT } from '../i18n/dict';
+import { href, alternates, type Lang } from '../i18n/routes';
+import { COMPANY } from '../data/company';
+import { PRIVACY } from '../i18n/privacy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = DICT[lang];
+const c = t.contact;
+const e = t.booking.errors;
+---
+<Base lang={lang} page="contact" title={t.meta.contact.title} description={t.meta.contact.desc} alternates={alternates('contact')}>
+  <header class="phead wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href={href(lang, 'home')}>GoodRent</a><span>/</span><span aria-current="page">{t.nav.contact}</span></nav>
+    <div class="phead__grid">
+      <h1 class="display" data-split>{c.title}</h1>
+      <p class="lede" data-reveal>{c.lede}</p>
+    </div>
+  </header>
+
+  <section class="wrap ct">
+    <div class="ct__phones" data-reveal>
+      {COMPANY.phones.map((p) => (
+        <a href={`tel:${p.tel}`} class="ct__tel tnum"><span>{p.display}</span><Arrow /></a>
+      ))}
+    </div>
+
+    <dl class="ct__info">
+      <div data-reveal><dt>{c.address}</dt><dd>{c.addressText}</dd></div>
+      <div data-reveal><dt>{c.email}</dt><dd><a class="link-u" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></dd></div>
+      <div data-reveal><dt>{c.hours}</dt><dd><i class="dot"></i>{c.hoursText}</dd></div>
+      <div data-reveal><dt>{c.languages}</dt><dd>{c.languagesText}</dd></div>
+      <div data-reveal><dt>{c.social}</dt><dd>{COMPANY.social.map((s) => <a class="link-u" href={s.url} target="_blank" rel="noopener">{s.name}</a>)}</dd></div>
+    </dl>
+
+    <div class="ct__map" data-module="map" data-src={COMPANY.mapEmbed}>
+      <div class="ct__mapph">
+        <svg viewBox="0 0 400 300" aria-hidden="true" class="ct__radar">
+          <circle cx="200" cy="150" r="40" /><circle cx="200" cy="150" r="90" /><circle cx="200" cy="150" r="140" />
+          <line x1="0" y1="150" x2="400" y2="150" /><line x1="200" y1="0" x2="200" y2="300" />
+          <rect x="60" y="138" width="280" height="24" class="rw" />
+          <circle cx="200" cy="150" r="6" class="pin" />
+        </svg>
+        <p class="mono dim">46.9354° N · 28.9354° E — KIV</p>
+        <button class="btn" type="button" data-map-load>{c.mapLoad}</button>
+        <p class="ct__mapnote dim">{c.mapNote} <a class="link-u" href={COMPANY.mapLink} target="_blank" rel="noopener">{c.openMaps}</a></p>
+      </div>
+    </div>
+
+    <form class="ct__form" data-module="contact-form" novalidate data-email={COMPANY.email}
+      data-endpoint={COMPANY.forms.endpoint} data-access-key={COMPANY.forms.accessKey} data-sending={t.forms.sending}
+      data-err-required={e.required} data-err-email={e.email}>
+      <h2 class="h3">{c.formTitle}</h2>
+      <div class="field"><label for="c-name">{c.name} *</label><input class="input" id="c-name" name="name" autocomplete="name" required /><span class="err" id="c-name-err"></span></div>
+      <div class="field"><label for="c-email">{t.booking.email} *</label><input class="input" id="c-email" name="email" type="email" autocomplete="email" required /><span class="err" id="c-email-err"></span></div>
+      <div class="field"><label for="c-subj">{c.subject}</label><input class="input" id="c-subj" name="subject" /></div>
+      <div class="field"><label for="c-msg">{c.message} *</label><textarea class="input" id="c-msg" name="message" required></textarea><span class="err" id="c-msg-err"></span></div>
+      <div class="hp" aria-hidden="true"><label>Website <input name="botcheck" type="text" tabindex="-1" autocomplete="off" /></label></div>
+      <button class="btn btn--signal btn--lg" type="submit">{c.send} <Arrow /></button>
+      <p class="dim ct__consent">{t.booking.consent} <a class="link-u" href={href(lang, 'privacy')}>{PRIVACY[lang].nav}</a></p>
+      <div class="ct__ok" role="status" tabindex="-1" hidden data-result>
+        <div data-state="sent" hidden><b>{t.forms.msgOkT}</b> {t.forms.msgOkD}</div>
+        <div data-state="failed" hidden><b>{t.forms.failT}</b> {t.forms.failD} <a class="link-u signal" data-mail-link href={`mailto:${COMPANY.email}`}>{t.forms.openMail}</a></div>
+        <div data-state="mailto" hidden>{t.booking.sentD.replace('{email}', COMPANY.email)}</div>
+      </div>
+    </form>
+  </section>
+</Base>
+
+<style>
+  .ct { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(3rem, 6vw, 5rem) clamp(2rem, 6vw, 6rem); padding-bottom: clamp(5rem, 10vw, 9rem); }
+  .ct__phones { grid-column: 1 / -1; display: grid; border-top: 1px solid var(--line); }
+  .ct__tel { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: clamp(1rem, 2vw, 1.75rem); border-bottom: 1px solid var(--line); font-size: clamp(2rem, .8rem + 5.4vw, 6.5rem); letter-spacing: -.055em; line-height: 1; transition: color .3s, padding .5s var(--ease-out); }
+  .ct__tel:hover { color: var(--signal); padding-left: 1rem; }
+  .ct__tel :global(.arr) { width: clamp(1.5rem, 3vw, 3rem); height: auto; flex: none; }
+  .ct__info { margin: 0; display: grid; align-content: start; }
+  .ct__info div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line-soft); }
+  .ct__info dt { font-family: var(--f-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); padding-top: .2rem; }
+  .ct__info dd { margin: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; align-items: center; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); display: inline-block; margin-right: .5rem; }
+  .ct__map { position: relative; min-height: 360px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--asphalt); }
+  .ct__map :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: invert(.9) hue-rotate(180deg) saturate(.6); }
+  .ct__mapph { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 1rem; padding: 1.5rem; text-align: center; }
+  .ct__radar { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .5; }
+  .ct__radar circle, .ct__radar line { fill: none; stroke: var(--line); }
+  .ct__radar .rw { fill: none; stroke: #3a3a40; stroke-dasharray: 6 6; }
+  .ct__radar .pin { fill: var(--signal); stroke: none; }
+  .ct__mapph > *:not(svg) { position: relative; }
+  .ct__mapph .mono { font-size: var(--t-xs); letter-spacing: .1em; }
+  .ct__mapnote { font-size: var(--t-xs); max-width: 32ch; }
+  .ct__form { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1.5rem; padding-top: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--line); }
+  .ct__form .h3, .ct__form .field:nth-of-type(3), .ct__form .field:nth-of-type(4), .ct__consent, .ct__ok { grid-column: 1 / -1; }
+  .ct__form .btn { justify-self: start; }
+  .ct__consent { font-size: var(--t-xs); }
+  .ct__ok { padding: 1rem 1.25rem; border-left: 2px solid var(--signal); background: var(--asphalt); }
+  .ct__ok:has([data-state='failed']:not([hidden])) { border-color: #ff8a8a; }
+  .ct__ok b { font-weight: 600; margin-right: .35rem; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  @media (max-width: 900px) {
+    .ct, .ct__form { grid-template-columns: 1fr; }
+    .ct__info div { grid-template-columns: 1fr; gap: .3rem; }
+  }
+</style>

@@ -1,0 +1,396 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import PriceCurve from '../components/PriceCurve.astro';
+import Faq from '../components/Faq.astro';
+import CallBand from '../components/CallBand.astro';
+import Reviews from '../components/Reviews.astro';
+import { DICT, fmt } from '../i18n/dict';
+import { href, alternates, type Lang } from '../i18n/routes';
+import { CARS, CLASS_ORDER, CLASS_LABEL, classCars, classMin, minPrice } from '../data/fleet';
+import { COMPANY } from '../data/company';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = DICT[lang];
+
+// Arrivals board: six visible rows, cycling through a fleet sample picked across classes.
+const boardCars = [...CARS].sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || b.from - a.from);
+const boardData = boardCars.map((c) => ({
+  href: href(lang, 'fleet', c.slug),
+  cols: [`${c.model}${c.year ? ' ' + c.year : ''}`, CLASS_LABEL[c.classes[0]][lang], `€${c.from}`, t.board.ready],
+  label: `${c.model} ${c.year ?? ''} — ${t.common.from} €${c.from}${t.common.perDay}`,
+}));
+const COLS = [22, 9, 5, 6];
+const cells = (s: string, n: number) => s.toUpperCase().padEnd(n, ' ').slice(0, n).split('');
+
+// Hero + preloader photo: GoodRent's own BMW X7, shot at Chișinău airport.
+const heroCar = CARS.find((c) => c.slug === 'bmw-x7-2021')!;
+const heroPick = ['bmw-x7-2021', 'mercedes-e-class-2022', 'toyota-prado-2022-diesel', 'skoda-kodiaq-2026-7-seats'];
+const classPic = {
+  econom: CARS.find((c) => c.slug === 'toyota-corolla-2026')!,
+  suv: CARS.find((c) => c.slug === 'bmw-x7-2021')!,
+  business: CARS.find((c) => c.slug === 'mercedes-e-class-2022')!,
+  minivan: CARS.find((c) => c.slug === 'hyundai-h1-2018-8-locuri')!,
+};
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'AutoRental',
+  name: 'GoodRent',
+  url: new URL(href(lang, 'home'), Astro.site).href,
+  logo: new URL('/logo.svg', Astro.site).href,
+  image: new URL('/og.jpg', Astro.site).href,
+  telephone: COMPANY.phones.map((p) => p.tel),
+  email: COMPANY.email,
+  foundingDate: String(COMPANY.founded),
+  priceRange: `€${minPrice}–€${Math.max(...CARS.map((c) => c.prices[0]))}`,
+  openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'], opens: '00:00', closes: '23:59' },
+  address: { '@type': 'PostalAddress', streetAddress: `${COMPANY.address.street}, Aeroportul Internațional Chișinău`, addressLocality: 'Chișinău', addressCountry: 'MD' },
+  geo: { '@type': 'GeoCoordinates', latitude: COMPANY.address.geo.lat, longitude: COMPANY.address.geo.lng },
+  sameAs: COMPANY.social.map((s) => s.url),
+  areaServed: 'Moldova',
+};
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faq.items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+---
+<Base lang={lang} page="home" title={t.meta.home.title} description={t.meta.home.desc} alternates={alternates('home')} jsonld={[jsonld, faqLd]}>
+  <!-- ============ HERO (split: copy left, GoodRent photo right) ============ -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__panel">
+      <div class="hero__in">
+        <p class="kicker hero__eyebrow" data-hero style="--hd:0s">{t.hero.eyebrow}</p>
+        <h1 id="hero-title" class="hero__title">
+          <span class="hero__l"><span class="hero__li" style="--hd:.05s">{t.hero.l1}</span></span>
+          <span class="hero__l"><span class="hero__li" style="--hd:.17s">{t.hero.l2} <em class="serif signal">{t.hero.l3}</em></span></span>
+        </h1>
+        <p class="lede hero__lede" data-hero style="--hd:.6s">{fmt(t.hero.lede, { price: minPrice })}</p>
+        <form class="quick" action={href(lang, 'booking')} method="get" data-module="quick" data-hero style="--hd:.72s">
+          <div class="quick__f">
+            <label for="q-from">{t.hero.pickup}</label>
+            <input id="q-from" name="from" type="datetime-local" required />
+          </div>
+          <div class="quick__f">
+            <label for="q-to">{t.hero.return}</label>
+            <input id="q-to" name="to" type="datetime-local" required />
+          </div>
+          <div class="quick__f">
+            <label for="q-cls">{t.hero.cls}</label>
+            <select id="q-cls" name="class">
+              <option value="">{t.hero.any}</option>
+              {CLASS_ORDER.map((k) => <option value={k}>{CLASS_LABEL[k][lang]}</option>)}
+            </select>
+          </div>
+          <button class="btn btn--signal btn--lg" type="submit">{t.hero.cta} <Arrow /></button>
+        </form>
+      </div>
+      <a class="hero__feat" href={href(lang, 'fleet', heroCar.slug)} data-hero style="--hd:.9s">
+        <span class="mono">N°01 · {heroCar.model} {heroCar.year}</span>
+        <span class="mono">{t.common.from} <b>€{heroCar.from}</b>{t.common.perDay}</span>
+      </a>
+    </div>
+    <figure class="hero__media">
+      <Image src={heroCar.image} alt={`${heroCar.model} ${heroCar.year} — GoodRent, Aeroportul Internațional Chișinău`} widths={[640, 960, 1200]} sizes="(min-width: 1000px) 52vw, 100vw" loading="eager" fetchpriority="high" />
+      <figcaption class="hero__status mono" data-hero style="--hd:1s"><i class="pulse"></i>{t.status.open} · KIV</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============ ARRIVALS BOARD ============ -->
+  <section class="section board-sec" aria-labelledby="board-title">
+    <div class="wrap">
+      <div class="board-head">
+        <div>
+          <p class="kicker" data-reveal>{t.board.sub}</p>
+          <h2 id="board-title" class="h2" data-split>{t.board.title} <span class="serif dim">/ {t.nav.fleet}</span></h2>
+        </div>
+        <p class="board-cap dim" data-reveal>{t.board.caption}</p>
+      </div>
+      <div class="board" data-module="board" data-reveal>
+        <script type="application/json" set:html={JSON.stringify(boardData)} />
+        <div class="board__cols mono" aria-hidden="true">
+          {t.board.cols.map((c, i) => <span class={`c${i}`}>{c}</span>)}
+        </div>
+        <ul>
+          {boardData.slice(0, 6).map((r) => (
+            <li>
+              <a class="board__row" href={r.href} data-row><span class="sr-only" data-row-label>{r.label}</span>
+                {r.cols.map((col, ci) => (
+                  <span class={`board__col c${ci}`} data-col aria-hidden="true">
+                    {cells(col, COLS[ci]).map((ch) => <span class={ci === 3 ? 'ch ch--ok' : 'ch'}>{ch}</span>)}
+                  </span>
+                ))}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="board-foot">
+        <a class="btn" href={href(lang, 'fleet')}>{t.common.allCars} · {CARS.length} <Arrow /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ INTRO STATEMENT ============ -->
+  <section class="section section--tight intro">
+    <div class="wrap intro__grid">
+      <p class="kicker" data-reveal>{t.intro.kicker}</p>
+      <p class="intro__text" data-split>{t.intro.text}</p>
+    </div>
+  </section>
+
+  <!-- ============ CLASSES ============ -->
+  <section class="section classes" data-module="classes" aria-labelledby="cls-title">
+    <div class="wrap">
+      <p class="kicker" data-reveal>{t.classes.kicker}</p>
+      <h2 id="cls-title" class="h2 classes__title" data-split>{t.classes.title}</h2>
+      <div class="classes__grid">
+        <ol class="classes__list">
+          {CLASS_ORDER.map((k, i) => (
+            <li data-class={k} class={i === 0 ? 'is-active' : ''}>
+              <a href={`${href(lang, 'fleet')}?class=${k}`}>
+                <span class="mono classes__n">0{i + 1}</span>
+                <span class="classes__name">{CLASS_LABEL[k][lang]}</span>
+                <span class="classes__meta mono">{fmt(t.classes.count, { n: classCars(k).length })} · {t.common.from} €{classMin(k)}</span>
+                <span class="classes__desc dim">{t.classes.desc[k]}</span>
+                <Image class="classes__thumb" src={classPic[k].image} alt="" widths={[480]} sizes="100vw" loading="lazy" />
+              </a>
+            </li>
+          ))}
+        </ol>
+        <div class="classes__stage" aria-hidden="true">
+          {CLASS_ORDER.map((k, i) => (
+            <div class={`classes__pic ${i === 0 ? 'is-active' : ''}`} data-pic={k}>
+              <Image src={classPic[k].image} alt="" widths={[640, 960, 1200]} sizes="(min-width: 1000px) 45vw, 100vw" loading="lazy" />
+              <span class="mono">{classPic[k].model} {classPic[k].year}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRICE CURVE ============ -->
+  <PriceCurve lang={lang} />
+
+  <!-- ============ STEPS + NUMBERS ============ -->
+  <section class="section steps" aria-labelledby="steps-title">
+    <div class="wrap">
+      <div class="steps__head">
+        <p class="kicker" data-reveal>{t.steps.kicker}</p>
+        <h2 id="steps-title" class="h2" data-split>{t.steps.title}</h2>
+      </div>
+      <ol class="steps__list">
+        {t.steps.items.map((s, i) => (
+          <li data-reveal style={`--d:${i * 0.12}s`}>
+            <span class="steps__n mono">0{i + 1}</span>
+            <h3 class="h3">{s.t}</h3>
+            <p class="dim">{s.d}</p>
+          </li>
+        ))}
+      </ol>
+      <dl class="nums">
+        {t.numbers.items.map((n, i) => (
+          <div class="nums__i" data-reveal style={`--d:${i * 0.1}s`}>
+            <dt class="dim">{n.l}</dt>
+            <dd data-count={/^\d{4}$/.test(n.n) || /%/.test(n.n) ? '' : undefined}>{n.n}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============ SERVICES TEASER ============ -->
+  <section class="section svc" aria-labelledby="svc-title">
+    <div class="wrap">
+      <div class="svc__head">
+        <div>
+          <p class="kicker" data-reveal>{t.servicesTeaser.kicker}</p>
+          <h2 id="svc-title" class="h2" data-split>{t.servicesTeaser.title}</h2>
+        </div>
+        <a class="btn" href={href(lang, 'services')}>{t.servicesTeaser.cta} <Arrow /></a>
+      </div>
+      <ul class="svc__marquee" aria-label={t.servicesTeaser.title}>
+        {t.services.items.map((s, i) => (
+          <li data-reveal style={`--d:${(i % 3) * 0.08}s`}>
+            <a href={`${href(lang, 'services')}#s${i + 1}`}>
+              <span class="mono dim">{String(i + 1).padStart(2, '0')}</span>
+              <span class="svc__t">{s.t}</span>
+              <Arrow />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ GOOGLE REVIEWS ============ -->
+  <Reviews lang={lang} />
+
+  <!-- ============ FAQ ============ -->
+  <Faq lang={lang} />
+
+  <!-- ============ FINAL CTA ============ -->
+  <CallBand lang={lang} cars={heroPick.map((s) => CARS.find((c) => c.slug === s)!).filter(Boolean)} />
+</Base>
+
+<style>
+  /* HERO — split layout: copy panel left, full-bleed GoodRent photo right */
+  .hero { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 48fr) minmax(0, 52fr); background: var(--night); isolation: isolate; }
+  .hero__panel { position: relative; z-index: 1; display: flex; flex-direction: column; background: #0c0a09; padding: calc(var(--header-h) + clamp(2rem, 7vh, 5rem)) var(--pad) 1.5rem; min-width: 0; }
+  .hero__in { display: flex; flex-direction: column; gap: clamp(1.25rem, 2.6vh, 1.75rem); margin-block: auto; max-width: 40rem; }
+  .hero__title { font-size: clamp(3rem, 1rem + 5.4vw, 7.5rem); letter-spacing: -.055em; line-height: .98; font-weight: 500; margin-top: .25rem; }
+  .hero__l { display: block; }
+  .hero__title em { font-size: 1.1em; letter-spacing: -.03em; }
+  .hero__lede { max-width: 34ch; }
+  .hero__feat { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: clamp(2rem, 6vh, 4rem); padding-top: 1rem; border-top: 1px solid var(--line); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--bone-dim); transition: color .3s; }
+  .hero__feat b { color: var(--signal); font-weight: 500; font-size: 1.15em; }
+  .hero__feat:hover { color: var(--bone); }
+
+  .hero__media { position: relative; margin: 0; overflow: hidden; min-height: 100%; background: #111; }
+  .hero__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 58% 60%; filter: brightness(.88) contrast(1.06) saturate(.92); }
+  /* Ties the photo into the dark panel and keeps the fixed header readable over it. */
+  .hero__media::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(90deg, #0c0a09 0, rgb(12 10 9 / 0) 18%), linear-gradient(180deg, rgb(0 0 0 / .55) 0, rgb(0 0 0 / 0) 22%), linear-gradient(0deg, rgb(0 0 0 / .45) 0, rgb(0 0 0 / 0) 26%); }
+  .hero__status { position: absolute; z-index: 2; left: clamp(1rem, 2vw, 1.75rem); bottom: clamp(1rem, 2vw, 1.75rem); display: inline-flex; align-items: center; padding: .55rem .8rem; background: rgb(10 10 11 / .62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 999px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--bone); }
+
+  /* ---- Hero entrance (after the preloader opens, or straight away on later visits) ---- */
+  /* Masks get extra room so diacritics (ș ț Â) and the italic overhang are never clipped. */
+  .hero__l { overflow: hidden; padding-block: .14em .2em; margin-block: -.14em -.2em; padding-right: .12em; }
+  .hero__li { display: inline-block; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .hero__li { transform: translate3d(0, 112%, 0) skewY(5deg); transform-origin: 0 100%; transition: transform 1.5s cubic-bezier(.16, 1, .3, 1) var(--hd, 0s); }
+    /* Inline so the italic phrase can wrap on narrow panels; it focuses in (blur → sharp), which works across wrapped lines. */
+    :global(.js) .hero__title em { opacity: 0; filter: blur(14px); transition: opacity 1s ease .5s, filter 1.3s cubic-bezier(.16, 1, .3, 1) .5s; }
+    :global(.js) [data-hero] { opacity: 0; transform: translate3d(0, 18px, 0); transition: opacity 1s ease var(--hd, 0s), transform 1.2s cubic-bezier(.16, 1, .3, 1) var(--hd, 0s); }
+    /* The photo opens from its centre line (echoing the preloader split) and settles from a zoom. */
+    :global(.js) .hero__media img { clip-path: inset(50% 0 50% 0); transform: scale(1.16); transition: clip-path 1.25s cubic-bezier(.77, 0, .18, 1), transform 2.4s cubic-bezier(.16, 1, .3, 1); }
+    .hero:global(.is-entered) .hero__li { transform: none; }
+    .hero:global(.is-entered) .hero__title em { opacity: 1; filter: none; }
+    .hero:global(.is-entered) [data-hero] { opacity: 1; transform: none; }
+    .hero:global(.is-entered) .hero__media img { clip-path: inset(0 0 0 0); transform: none; }
+    /* Under the preloader the photo is already open: the curtains reveal it whole, then it settles from the zoom. */
+    :global(html.preload) .hero__media img { clip-path: inset(0 0 0 0); transition: transform 2.4s cubic-bezier(.16, 1, .3, 1); }
+  }
+  .pulse { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); margin-right: .6rem; box-shadow: 0 0 0 0 rgb(123 211 137 / .6); animation: pulse 2s infinite; vertical-align: 1px; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgb(123 211 137 / 0); } 100% { box-shadow: 0 0 0 0 rgb(123 211 137 / 0); } }
+  @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+
+  .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .1); border-radius: 4px; overflow: hidden; }
+  .quick__f { background: #121010; padding: .8rem 1rem .7rem; display: grid; gap: .2rem; min-width: 0; }
+  .quick__f label { font-family: var(--f-mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--bone-dim); }
+  .quick__f input, .quick__f select { background: transparent; border: 0; padding: .15rem 0; font-size: .95rem; min-width: 0; width: 100%; color: var(--bone); }
+  .quick__f select option { background: var(--asphalt); }
+  .quick__f input::-webkit-calendar-picker-indicator { filter: invert(.8); }
+  .quick__f:focus-within { background: #1a1716; box-shadow: inset 0 -2px 0 var(--signal); }
+  .quick__f input:focus, .quick__f select:focus { outline: none; }
+  .quick .btn { border-radius: 0; height: auto; min-height: 3.5rem; }
+
+  /* Stacked: photo band on top (under the header), copy below. */
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; min-height: 0; }
+    .hero__media { order: -1; height: clamp(300px, 52svh, 560px); min-height: 0; }
+    .hero__media::before { background: linear-gradient(180deg, rgb(0 0 0 / .6) 0, rgb(0 0 0 / 0) 30%), linear-gradient(0deg, #0c0a09 0, rgb(12 10 9 / 0) 30%); }
+    .hero__panel { padding-top: clamp(1.5rem, 5vw, 2.5rem); }
+    .hero__in { margin-block: 0; max-width: 46rem; }
+    .hero__title { font-size: clamp(2.6rem, 1rem + 7vw, 5.5rem); }
+  }
+  @media (max-width: 420px) { .quick { grid-template-columns: 1fr; } }
+
+  /* BOARD */
+  .board-head { display: grid; grid-template-columns: 1fr minmax(0, 22rem); align-items: end; gap: 1.5rem 3rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .board-head .h2 { margin-top: 1rem; }
+  .board-cap { font-size: var(--t-sm); }
+  .board { background: #070708; border: 1px solid var(--line-soft); border-radius: 6px; padding: clamp(.75rem, 2vw, 1.5rem); box-shadow: inset 0 1px 0 rgb(255 255 255 / .04), 0 40px 80px -40px rgb(0 0 0 / .8); overflow: hidden; }
+  .board__cols, .board__row { display: grid; grid-template-columns: 22fr 9fr 5fr 6fr; gap: clamp(.5rem, 1.5vw, 1.25rem); align-items: center; }
+  .board__cols { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); padding: 0 .25rem .9rem; }
+  .board__row { padding: .3rem .25rem; border-radius: 3px; transition: background .3s; }
+  .board__row:hover, .board__row:focus-visible { background: rgb(251 131 3 / .07); }
+  .board__col { display: flex; gap: 2px; min-width: 0; }
+  .ch {
+    flex: 1 1 0; min-width: 0; max-width: 1.75em; aspect-ratio: .72; display: grid; place-items: center;
+    font-family: var(--f-mono); font-weight: 500; font-size: clamp(.55rem, 1.05vw, 1.05rem); color: #f1e9da;
+    background: linear-gradient(#1c1c1f 0 49.5%, #0c0c0d 49.5% 50.5%, #19191b 50.5%); border-radius: 2px;
+    box-shadow: inset 0 -1px 0 rgb(0 0 0 / .6);
+  }
+  .c2 .ch { color: var(--signal); }
+  .ch--ok { color: var(--ok); }
+  :global(.ch.flap) { animation: flap .16s ease-out; }
+  @keyframes flap { from { transform: perspective(200px) rotateX(-70deg); filter: brightness(1.6); } }
+  .board li + li { margin-top: clamp(3px, .45vw, 7px); }
+  .board-foot { margin-top: 2rem; display: flex; justify-content: flex-end; }
+  @media (max-width: 760px) {
+    .board-head { grid-template-columns: 1fr; }
+    .board__cols, .board__row { grid-template-columns: 22fr 5fr; }
+    .c1, .c3 { display: none !important; }
+    .ch { font-size: clamp(.5rem, 2.4vw, .9rem); }
+  }
+
+  /* INTRO */
+  .intro__grid { display: grid; grid-template-columns: minmax(0, 14rem) 1fr; gap: 2rem; }
+  .intro__text { font-size: clamp(1.6rem, 1rem + 2.4vw, 3.4rem); letter-spacing: -.035em; line-height: 1.18; font-weight: 400; max-width: 26ch; }
+  @media (max-width: 760px) { .intro__grid { grid-template-columns: 1fr; } }
+
+  /* CLASSES */
+  .classes__title { margin-top: 1rem; max-width: 14ch; }
+  .classes__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; margin-top: clamp(2.5rem, 5vw, 4.5rem); align-items: start; }
+  .classes__list li { border-top: 1px solid var(--line); }
+  .classes__list li:last-child { border-bottom: 1px solid var(--line); }
+  .classes__list a { display: grid; grid-template-columns: 3rem 1fr auto; grid-template-areas: 'n name meta' 'n desc desc'; gap: .25rem 1rem; padding: 1.5rem 0; align-items: baseline; }
+  .classes__n { grid-area: n; color: var(--mute); font-size: var(--t-xs); }
+  .classes__name { grid-area: name; font-size: clamp(2rem, 1rem + 3.2vw, 4.25rem); letter-spacing: -.05em; line-height: 1; color: var(--bone-dim); transition: color .35s, transform .5s var(--ease-out); }
+  .classes__meta { grid-area: meta; font-size: var(--t-xs); color: var(--mute); white-space: nowrap; }
+  .classes__desc { grid-area: desc; font-size: var(--t-sm); max-height: 0; overflow: hidden; opacity: 0; transition: max-height .5s var(--ease-out), opacity .4s; }
+  .classes__thumb { display: none; }
+  .classes__list li.is-active .classes__name { color: var(--bone); transform: translateX(.5rem); }
+  .classes__list li.is-active .classes__desc { max-height: 4rem; opacity: 1; }
+  .classes__list li.is-active .classes__meta { color: var(--signal); }
+  .classes__stage { position: sticky; top: calc(var(--header-h) + 2rem); aspect-ratio: 4 / 5; border-radius: 4px; overflow: hidden; background: var(--asphalt); }
+  .classes__pic { position: absolute; inset: 0; opacity: 0; transform: scale(1.06); transition: opacity .7s var(--ease-out), transform 1.4s var(--ease-out); }
+  .classes__pic.is-active { opacity: 1; transform: none; }
+  .classes__pic img { width: 100%; height: 100%; object-fit: cover; }
+  .classes__pic span { position: absolute; left: 1rem; bottom: 1rem; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; background: rgb(10 10 11 / .7); padding: .4rem .6rem; border-radius: 2px; }
+  @media (max-width: 900px) {
+    .classes__grid { grid-template-columns: 1fr; gap: 0; }
+    .classes__stage { display: none; }
+    .classes__list a { grid-template-columns: 2.25rem 1fr; grid-template-areas: 'n name' 'n meta' 'n desc' 'n thumb'; }
+    .classes__desc { max-height: none; opacity: 1; }
+    .classes__name, .classes__list li.is-active .classes__name { color: var(--bone); transform: none; }
+    .classes__thumb { display: block; grid-area: thumb; margin-top: 1rem; aspect-ratio: 16/10; object-fit: cover; border-radius: 3px; width: 100%; }
+  }
+
+  /* STEPS + NUMBERS */
+  .steps__head { display: grid; gap: 1rem; max-width: 40rem; }
+  .steps__list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: clamp(3rem, 6vw, 5rem); counter-reset: s; position: relative; }
+  .steps__list::before { content: ''; position: absolute; left: 0; right: 0; top: .6rem; height: 1px; background: repeating-linear-gradient(90deg, var(--line) 0 18px, transparent 18px 30px); }
+  .steps__list li { padding-right: 2.5rem; position: relative; display: grid; gap: .9rem; align-content: start; }
+  .steps__n { display: inline-flex; width: max-content; background: var(--night); padding-right: .75rem; color: var(--signal); font-size: var(--t-xs); position: relative; }
+  .steps__list .h3 { margin-top: 1rem; }
+  .steps__list p { max-width: 30ch; }
+  .nums { display: grid; grid-template-columns: repeat(4, 1fr); margin: clamp(4rem, 9vw, 8rem) 0 0; border-top: 1px solid var(--line); }
+  .nums__i { padding: 1.75rem 1.5rem 0 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .75rem; }
+  .nums__i + .nums__i { border-left: 1px solid var(--line); padding-left: 1.5rem; }
+  .nums dd { margin: 0; font-size: clamp(2.6rem, 1.2rem + 4vw, 5.5rem); letter-spacing: -.06em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .nums dt { font-size: var(--t-sm); max-width: 18ch; }
+  @media (max-width: 900px) {
+    .steps__list { grid-template-columns: 1fr; gap: 2.5rem; }
+    .steps__list::before { display: none; }
+    .nums { grid-template-columns: 1fr 1fr; }
+    .nums__i:nth-child(3) { border-left: 0; padding-left: 0; }
+    .nums__i:nth-child(n+3) { border-top: 1px solid var(--line); margin-top: 1.5rem; }
+  }
+
+  /* SERVICES TEASER */
+  .svc__head { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .svc__head .h2 { margin-top: 1rem; }
+  .svc__marquee { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+  .svc__marquee li { border-bottom: 1px solid var(--line); }
+  .svc__marquee li:not(:nth-child(3n+1)) { border-left: 1px solid var(--line); }
+  .svc__marquee a { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; padding: 1.6rem 1.25rem; min-height: 6.5rem; transition: background .35s, color .35s; }
+  .svc__marquee a:hover { background: var(--signal); color: var(--signal-ink); }
+  .svc__marquee a:hover .dim { color: var(--signal-ink); }
+  .svc__t { font-size: 1.15rem; letter-spacing: -.02em; line-height: 1.2; }
+  @media (max-width: 900px) {
+    .svc__marquee { grid-template-columns: 1fr; }
+    .svc__marquee li:not(:nth-child(3n+1)) { border-left: 0; }
+  }
+</style>

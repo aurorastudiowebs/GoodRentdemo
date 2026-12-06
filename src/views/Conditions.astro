@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import Arrow from '../components/Arrow.astro';
+import { DICT } from '../i18n/dict';
+import { href, alternates, type Lang } from '../i18n/routes';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = DICT[lang];
+const c = t.conditions;
+let n = 0;
+---
+<Base lang={lang} page="conditions" title={t.meta.conditions.title} description={t.meta.conditions.desc} alternates={alternates('conditions')}>
+  <header class="phead wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href={href(lang, 'home')}>GoodRent</a><span>/</span><span aria-current="page">{t.nav.conditions}</span></nav>
+    <div class="phead__grid">
+      <h1 class="display" data-split>{c.title}</h1>
+      <p class="lede" data-reveal>{c.lede}</p>
+    </div>
+  </header>
+
+  <section class="wrap keys" aria-label={c.kicker}>
+    {c.keys.map((k, i) => (
+      <div class="keys__i" data-reveal style={`--d:${i * 0.08}s`}>
+        <p class="keys__n"><span>{k.n}</span><small>{k.u}</small></p>
+        <p class="dim">{k.l}</p>
+      </div>
+    ))}
+  </section>
+
+  <section class="wrap terms section--tight">
+    {c.groups.map((g) => (
+      <div class="terms__g">
+        <h2 class="terms__h" data-reveal>{g.t}</h2>
+        <ol>
+          {g.items.map((it) => { n++; return (
+            <li data-reveal><span class="mono">{String(n).padStart(2, '0')}</span><p>{it}</p></li>
+          ); })}
+        </ol>
+      </div>
+    ))}
+    <div class="terms__cta">
+      <a class="btn btn--signal btn--lg" href={href(lang, 'booking')}>{t.nav.booking} <Arrow /></a>
+      <a class="btn btn--lg" href={href(lang, 'contact')}>{t.nav.contact}</a>
+    </div>
+  </section>
+
+  <Faq lang={lang} />
+</Base>
+
+<style>
+  .keys { display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--line); }
+  .keys__i { padding: 2rem 1.5rem 2rem 0; display: grid; gap: .75rem; align-content: start; }
+  .keys__i + .keys__i { border-left: 1px solid var(--line); padding-left: 1.5rem; }
+  .keys__n { display: flex; align-items: baseline; gap: .4rem; }
+  .keys__n span { font-size: clamp(2.6rem, 1.2rem + 3.6vw, 5rem); letter-spacing: -.06em; line-height: 1; }
+  .keys__n small { font-family: var(--f-mono); color: var(--signal); font-size: var(--t-sm); }
+  .keys__i .dim { font-size: var(--t-sm); max-width: 20ch; }
+  .terms { display: grid; gap: clamp(3rem, 6vw, 5rem); padding-top: clamp(4rem, 8vw, 7rem); }
+  .terms__g { display: grid; grid-template-columns: minmax(0, 20rem) 1fr; gap: 1.5rem 4rem; }
+  .terms__h { font-size: var(--t-xl); letter-spacing: -.03em; line-height: 1.1; position: sticky; top: calc(var(--header-h) + 2rem); align-self: start; }
+  .terms li { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding: 1.25rem 0; border-top: 1px solid var(--line); }
+  .terms li:last-child { border-bottom: 1px solid var(--line); }
+  .terms li .mono { color: var(--signal); font-size: var(--t-xs); padding-top: .35rem; }
+  .terms li p { font-size: var(--t-lg); max-width: 60ch; }
+  .terms__cta { display: flex; flex-wrap: wrap; gap: 1rem; }
+  @media (max-width: 900px) {
+    .keys { grid-template-columns: 1fr 1fr; }
+    .keys__i:nth-child(3) { border-left: 0; padding-left: 0; }
+    .keys__i:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .terms__g { grid-template-columns: 1fr; }
+    .terms__h { position: static; }
+  }
+</style>

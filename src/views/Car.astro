@@ -1,0 +1,168 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import PriceCurve from '../components/PriceCurve.astro';
+import { DICT, fmt } from '../i18n/dict';
+import { href, alternates, type Lang } from '../i18n/routes';
+import { CARS, carBySlug, CLASS_LABEL, TAG_LABEL, TIERS, tr, fuelLabel } from '../data/fleet';
+import { COMPANY } from '../data/company';
+
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const t = DICT[lang];
+const c = carBySlug(slug)!;
+const title = `${c.model} ${c.year ?? ''}`.trim();
+const similar = CARS.filter((x) => x.slug !== c.slug && x.classes.some((k) => c.classes.includes(k)))
+  .sort((a, b) => Math.abs(a.from - c.from) - Math.abs(b.from - c.from)).slice(0, 3);
+const og = await getImage({ src: c.image, width: 1200, format: 'jpg' });
+const meta = {
+  ro: { t: `Închiriere ${title} în Chișinău — de la ${c.from} €/zi | GoodRent`, d: `${title}: ${[tr(c.gearbox, 'ro'), tr(c.fuel, 'ro'), tr(c.body, 'ro')].filter(Boolean).join(', ')}. Preț de la ${c.from} €/zi, full CASCO, livrare gratuită în Chișinău, preluare la aeroport 24/7.` },
+  en: { t: `Rent a ${title} in Chișinău — from €${c.from}/day | GoodRent`, d: `${title}: ${[tr(c.gearbox, 'en'), tr(c.fuel, 'en'), tr(c.body, 'en')].filter(Boolean).join(', ')}. From €${c.from}/day, full CASCO, free delivery in Chișinău, 24/7 airport pick-up.` },
+  ru: { t: `Аренда ${title} в Кишинёве — от ${c.from} €/день | GoodRent`, d: `${title}: ${[tr(c.gearbox, 'ru'), tr(c.fuel, 'ru'), tr(c.body, 'ru')].filter(Boolean).join(', ')}. От ${c.from} €/день, полное КАСКО, бесплатная доставка по Кишинёву, выдача в аэропорту 24/7.` },
+}[lang];
+const specs = [
+  [t.carPage.classes, c.classes.map((k) => CLASS_LABEL[k][lang]).join(' · ')],
+  [t.common.year, c.year],
+  [t.carPage.gearbox, tr(c.gearbox, lang)],
+  [t.carPage.fuel, fuelLabel(c, lang)],
+  [t.carPage.body, tr(c.body, lang)],
+  [t.carPage.color, tr(c.color, lang)],
+  [t.carPage.seats, c.seats],
+].filter(([, v]) => v);
+const ld = {
+  '@context': 'https://schema.org', '@type': 'Product', name: title, brand: { '@type': 'Brand', name: c.brand },
+  image: new URL(og.src, Astro.site).href, description: meta.d,
+  offers: { '@type': 'AggregateOffer', priceCurrency: 'EUR', lowPrice: c.from, highPrice: c.prices[0], offerCount: 5, availability: 'https://schema.org/InStock', seller: { '@type': 'AutoRental', name: 'GoodRent' } },
+};
+const crumbLd = {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'GoodRent', item: new URL(href(lang, 'home'), Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: t.nav.fleet, item: new URL(href(lang, 'fleet'), Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: title },
+  ],
+};
+---
+<Base lang={lang} page="fleet" title={meta.t} description={meta.d} alternates={alternates('fleet', c.slug)} ogImage={og.src} jsonld={[ld, crumbLd]}>
+  <article class="car">
+    <header class="car__head wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={href(lang, 'home')}>GoodRent</a><span>/</span><a href={href(lang, 'fleet')}>{t.nav.fleet}</a><span>/</span><span aria-current="page">{title}</span>
+      </nav>
+      <div class="car__title">
+        <h1 class="display" data-split>{c.model}</h1>
+        <p class="car__year mono" data-reveal>{c.year}{c.tags.map((tg) => <span>{TAG_LABEL[tg][lang]}</span>)}</p>
+      </div>
+    </header>
+
+    <div class="car__hero wrap">
+      <figure class="car__photo" data-clip>
+        <Image src={c.image} alt={`${title} — GoodRent`} widths={[640, 960, 1200]} sizes="(min-width: 1100px) 64vw, 100vw" loading="eager" fetchpriority="high" />
+      </figure>
+      <aside class="car__side">
+        <div class="car__price">
+          <span class="mono dim">{t.common.from}</span>
+          <b>€{c.from}</b><span class="mono dim">{t.common.perDay}</span>
+        </div>
+        <dl class="car__specs">
+          {specs.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+        <a class="btn btn--signal btn--lg" href={`${href(lang, 'booking')}?car=${c.slug}`}>{t.common.bookCar} <Arrow /></a>
+        <a class="car__call mono" href={`tel:${COMPANY.phones[0].tel}`}>{t.common.call}: {COMPANY.phones[0].display}</a>
+      </aside>
+    </div>
+
+    <section class="wrap car__tiers" aria-labelledby="tiers-title">
+      <h2 id="tiers-title" class="kicker">{t.carPage.tiers}</h2>
+      <ol>
+        {TIERS.map((tier, i) => (
+          <li data-reveal style={`--d:${i * 0.07}s`}>
+            <span class="mono dim">{tier.to === Infinity ? t.carPage.tierLong : fmt(t.carPage.tierDays, { a: tier.from, b: tier.to })}</span>
+            <b class="tnum">€{c.prices[i]}</b>
+            <i style={`--w:${(c.prices[i] / c.prices[0]) * 100}%`}></i>
+          </li>
+        ))}
+      </ol>
+      <p class="dim car__note">{t.carPage.note}</p>
+    </section>
+
+    <div class="wrap car__calc">
+      <PriceCurve lang={lang} car={c} compact />
+      <div class="car__incl">
+        <h2 class="kicker">{t.carPage.included}</h2>
+        <ul>{t.carPage.includedItems.map((s) => <li>{s}</li>)}</ul>
+      </div>
+    </div>
+
+    {similar.length > 0 && (
+      <section class="section section--tight wrap" aria-labelledby="sim-title">
+        <div class="sim__head">
+          <h2 id="sim-title" class="h2" data-split>{t.carPage.similar}</h2>
+          <a class="btn" href={href(lang, 'fleet')}>{t.common.allCars} <Arrow /></a>
+        </div>
+        <ul class="sim">
+          {similar.map((s, i) => (
+            <li data-reveal style={`--d:${i * 0.1}s`}>
+              <a class="tile" href={href(lang, 'fleet', s.slug)}>
+                <span class="tile__img"><Image src={s.image} alt={`${s.model} ${s.year ?? ''}`} widths={[400, 640]} sizes="(min-width: 900px) 30vw, 100vw" loading="lazy" /></span>
+                <span class="tile__meta"><span class="tile__name">{s.model}</span><span class="tile__price">{t.common.from} <b>€{s.from}</b></span></span>
+                <span class="tile__sub">{[s.year, tr(s.gearbox, lang), fuelLabel(s, lang)].filter(Boolean).join(' · ')}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </article>
+</Base>
+
+<style>
+  .car__head { padding-top: calc(var(--header-h) + clamp(2rem, 6vw, 5rem)); }
+  .car__title { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 2rem; margin-top: 1.5rem; }
+  .car__title .display { font-size: clamp(2.8rem, 1rem + 7vw, 8.5rem); }
+  .car__year { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; font-size: var(--t-sm); color: var(--signal); padding-bottom: 1rem; }
+  .car__year span { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; border: 1px solid var(--line); border-radius: 999px; padding: .25rem .6rem; color: var(--bone-dim); }
+  .car__hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: 2rem 3.5rem; margin-top: clamp(2rem, 4vw, 3.5rem); align-items: start; }
+  .car__photo { margin: 0; aspect-ratio: 3/2; overflow: hidden; border-radius: 4px; background: var(--asphalt); }
+  .car__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .car__side { display: grid; gap: 1.75rem; position: sticky; top: calc(var(--header-h) + 1.5rem); }
+  .car__price { display: flex; align-items: baseline; gap: .5rem; border-bottom: 1px solid var(--line); padding-bottom: 1.5rem; }
+  .car__price b { font-size: clamp(3.5rem, 2rem + 4vw, 6rem); font-weight: 500; letter-spacing: -.06em; line-height: .9; color: var(--signal); }
+  .car__price .mono { font-size: var(--t-sm); }
+  .car__specs { margin: 0; display: grid; }
+  .car__specs div { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--line-soft); }
+  .car__specs dt { font-family: var(--f-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+  .car__specs dd { margin: 0; text-align: right; }
+  .car__call { font-size: var(--t-sm); color: var(--bone-dim); text-align: center; }
+  .car__call:hover { color: var(--signal); }
+
+  .car__tiers { margin-top: clamp(4rem, 8vw, 7rem); }
+  .car__tiers ol { margin-top: 1.5rem; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); }
+  .car__tiers li { padding: 1.25rem 1.25rem 1.25rem 0; display: grid; gap: .5rem; position: relative; }
+  .car__tiers li + li { padding-left: 1.25rem; border-left: 1px solid var(--line); }
+  .car__tiers li span { font-size: var(--t-xs); }
+  .car__tiers b { font-size: clamp(1.75rem, 1rem + 2vw, 2.75rem); font-weight: 500; letter-spacing: -.05em; }
+  .car__tiers i { display: block; height: 3px; background: linear-gradient(90deg, var(--signal) var(--w), var(--line) var(--w)); margin-top: .5rem; }
+  .car__note { font-size: var(--t-xs); margin-top: 1.25rem; max-width: 70ch; }
+
+  .car__calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); gap: 3rem 5rem; margin-top: clamp(4rem, 8vw, 7rem); align-items: start; }
+  .car__incl ul { margin-top: 1.25rem; }
+  .car__incl li { padding: .9rem 0 .9rem 1.75rem; border-bottom: 1px solid var(--line-soft); position: relative; }
+  .car__incl li::before { content: ''; position: absolute; left: 0; top: 1.4rem; width: .8rem; height: 1.5px; background: var(--signal); }
+
+  .sim__head { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 2.5rem; }
+  .sim { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+
+  @media (max-width: 1000px) {
+    .car__hero, .car__calc { grid-template-columns: 1fr; }
+    .car__side { position: static; }
+    /* Narrow: a plain grid with gaps, each tier ruled on top — no per-index border juggling. */
+    .car__tiers ol { grid-template-columns: repeat(3, 1fr); column-gap: 1.5rem; border-top: 0; }
+    .car__tiers li, .car__tiers li + li { padding: 1.1rem 0; border-left: 0; border-top: 1px solid var(--line); }
+    .sim { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) {
+    .car__tiers ol { grid-template-columns: 1fr 1fr; }
+    .sim { grid-template-columns: 1fr; }
+  }
+</style>

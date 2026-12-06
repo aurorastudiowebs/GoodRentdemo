@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import { DICT } from '../i18n/dict';
+import { PRIVACY } from '../i18n/privacy';
+import { href, alternates, type Lang } from '../i18n/routes';
+import { COMPANY } from '../data/company';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = DICT[lang];
+const p = PRIVACY[lang];
+---
+<Base lang={lang} page="privacy" title={p.title} description={p.desc} alternates={alternates('privacy')}>
+  <header class="phead wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href={href(lang, 'home')}>GoodRent</a><span>/</span><span aria-current="page">{p.nav}</span></nav>
+    <div class="phead__grid">
+      <h1 class="display" data-split>{p.nav}</h1>
+      <p class="lede" data-reveal>{p.lede}</p>
+    </div>
+  </header>
+
+  <section class="wrap pv">
+    <p class="mono dim pv__upd">{p.updated}</p>
+    <ol class="pv__list">
+      {p.sections.map((s, i) => (
+        <li data-reveal>
+          <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+          <h2 class="h3">{s.t}</h2>
+          <div class="pv__body">{s.p.map((x) => <p>{x}</p>)}</div>
+        </li>
+      ))}
+    </ol>
+    <div class="pv__cta">
+      <a class="btn btn--signal btn--lg" href={`mailto:${COMPANY.email}`}>{COMPANY.email} <Arrow /></a>
+      <a class="btn btn--lg" href={href(lang, 'conditions')}>{t.nav.conditions}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .pv { padding-bottom: clamp(5rem, 10vw, 9rem); }
+  .pv__upd { font-size: var(--t-xs); letter-spacing: .08em; margin-bottom: 1.5rem; }
+  .pv__list li { display: grid; grid-template-columns: 3rem minmax(0, 20rem) minmax(0, 1fr); gap: 1rem 3rem; padding-block: 2rem; border-top: 1px solid var(--line); }
+  .pv__list li:last-child { border-bottom: 1px solid var(--line); }
+  .pv__list .mono { color: var(--signal); font-size: var(--t-xs); padding-top: .45rem; }
+  .pv__body { display: grid; gap: .9rem; max-width: 62ch; color: var(--bone-dim); font-size: var(--t-lg); }
+  .pv__cta { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 3rem; }
+  @media (max-width: 860px) {
+    .pv__list li { grid-template-columns: 2.5rem 1fr; }
+    .pv__body { grid-column: 2; }
+  }
+</style>
