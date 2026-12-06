@@ -1,0 +1,29 @@
+{
+    "name": "goodrent",
+    "type": "module",
+    "version": "0.0.1",
+    "engines": {
+        "node": "24.x"
+    },
+    "scripts": {
+        "dev": "astro dev",
+        "build": "astro build",
+        "preview": "astro preview",
+        "astro": "astro",
+        "qa": "node scripts/qa.mjs",
+        "qa:shots": "node scripts/qa.mjs --shots",
+        "scrape": "node scripts/scrape.mjs",
+        "qa:forms": "node scripts/qa-forms.mjs",
+        "qa:a11y": "node scripts/qa-a11y.mjs",
+        "qa:preloader": "node scripts/qa-preloader.mjs"
+    },
+    "dependencies": {
+        "@astrojs/sitemap": "^3.7.7",
+        "astro": "^7.4.14"
+    },
+    "devDependencies": {
+        "@axe-core/playwright": "^4.14.1",
+        "playwright": "^1.65.2",
+        "sharp": "^0.35.6"
+    }
+}

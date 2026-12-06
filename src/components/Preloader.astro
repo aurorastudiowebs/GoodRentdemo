@@ -1,0 +1,92 @@
+---
+/*
+ * First-visit preloader (once per browser session). Hidden unless the inline head gate
+ * added `html.preload`. Driven by src/scripts/preloader.ts.
+ *
+ * The whole stage is rendered twice — once in a top half, once in a bottom half — so that at
+ * 100 % the screen can split open along the progress line, each half carrying its content
+ * (and its half of the photo) away.
+ */
+import { getImage } from 'astro:assets';
+import { carBySlug } from '../data/fleet';
+import type { Lang } from '../i18n/routes';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const COPY = {
+  ro: { place: 'Chișinău · din 2007', label: 'Pregătim mașina' },
+  en: { place: 'Chișinău · since 2007', label: 'Preparing your car' },
+  ru: { place: 'Кишинёв · с 2007', label: 'Готовим автомобиль' },
+}[lang];
+const car = carBySlug('bmw-x7-2021')!; // GoodRent's own photo, taken at Chișinău airport
+const img = await getImage({ src: car.image, width: 520, format: 'webp', quality: 74 });
+---
+<div class="pl" data-preloader aria-hidden="true">
+  {['top', 'bottom'].map((half) => (
+    <div class={`pl__half pl__half--${half}`}>
+      <div class="pl__stage">
+        <div class="pl__top mono"><span class="pl__brand">GoodRent</span><span>{COPY.place}</span></div>
+        <div class="pl__line"><i data-bar></i><b class="pl__glint"></b></div>
+        <span class="pl__label mono">{COPY.label}</span>
+        <figure class="pl__photo">
+          <img src={img.src} alt="" width="260" height="347" fetchpriority={half === 'top' ? 'high' : 'auto'} decoding="async" />
+          <figcaption class="mono">{car.model} · {car.year}</figcaption>
+        </figure>
+        <span class="pl__count" data-count-display>000</span>
+      </div>
+    </div>
+  ))}
+</div>
+
+<style is:global>
+  /* Hidden by default: only the head gate (first visit in a session) turns it on. */
+  .pl { display: none; }
+  html.preload .pl { display: block; position: fixed; inset: 0; z-index: 1000; }
+  html.preload body { overflow: hidden; }
+
+  .pl__half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: #050505; will-change: transform; transition: transform 1.15s cubic-bezier(.77, 0, .18, 1); }
+  .pl__half--top { top: 0; }
+  .pl__half--bottom { bottom: 0; }
+  /* Each half holds a full-screen stage, aligned so the two halves read as one picture. */
+  .pl__stage { position: absolute; left: 0; right: 0; height: 100vh; height: 100dvh; }
+  .pl__half--top .pl__stage { top: 0; }
+  .pl__half--bottom .pl__stage { bottom: 0; }
+
+  .pl__top { position: absolute; top: max(1.6rem, env(safe-area-inset-top)); left: var(--pad); right: var(--pad); display: flex; justify-content: space-between; gap: 1rem; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--bone-dim); }
+  .pl__brand { color: var(--bone); letter-spacing: .32em; }
+
+  /* The progress line sits exactly on the seam between the halves. */
+  .pl__line { position: absolute; left: var(--pad); right: var(--pad); top: 50%; height: 1px; margin-top: -.5px; background: rgb(239 235 228 / .14); overflow: visible; }
+  .pl__line i { position: absolute; inset: 0; background: linear-gradient(90deg, #8a4a06, var(--signal)); transform-origin: left; transform: scaleX(0); }
+  .pl__glint { position: absolute; top: -3px; height: 7px; width: 22%; left: 0; opacity: 0; border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 236 200 / .95), rgb(251 131 3 / .55) 45%, rgb(251 131 3 / 0)); filter: blur(1.5px); transform: translateX(-100%); }
+  .pl__label { position: absolute; left: var(--pad); top: calc(50% + 1.1rem); font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--bone-dim); }
+
+  .pl__photo { position: absolute; left: 50%; top: 50%; width: clamp(120px, 13vw, 190px); margin: 0; transform: translate(-50%, -50%); transform-origin: 50% 50%;
+    transition: transform 1.15s cubic-bezier(.77, 0, .18, 1), opacity .5s ease .55s; }
+  .pl__photo img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 58% 60%; filter: brightness(.9) contrast(1.05);
+    clip-path: inset(50% 0 50% 0); animation: pl-photo 1s cubic-bezier(.77, 0, .18, 1) .15s forwards; }
+  .pl__photo figcaption { position: absolute; left: 0; top: calc(100% + .7rem); white-space: nowrap; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--bone-dim); opacity: 0; animation: pl-fade .6s ease .8s forwards; }
+
+  .pl__count { position: absolute; right: calc(var(--pad) - .04em); bottom: max(.5rem, env(safe-area-inset-bottom)); font-family: var(--f-serif); font-style: normal; font-weight: 500;
+    font-size: clamp(6.5rem, 3rem + 16vw, 19rem); line-height: .8; letter-spacing: -.02em; color: #f6efe2; font-variant-numeric: lining-nums tabular-nums; }
+
+  @keyframes pl-photo { to { clip-path: inset(0 0 0 0); } }
+  @keyframes pl-fade { to { opacity: 1; } }
+  @keyframes pl-glint { 0% { opacity: 0; transform: translateX(-100%); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(460%); } }
+
+  /* 100 %: a light streak runs along the line … */
+  html.preload.pl-glint .pl__glint { animation: pl-glint .5s cubic-bezier(.45, 0, .2, 1) forwards; }
+  html.preload.pl-glint .pl__line { background: rgb(251 131 3 / .35); }
+  /* … then the screen splits open from the line; the photo grows as its halves part. */
+  html.preload.pl-open .pl__half--top { transform: translateY(-100%); }
+  html.preload.pl-open .pl__half--bottom { transform: translateY(100%); }
+  html.preload.pl-open .pl__photo { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+  html.preload.pl-open .pl { pointer-events: none; }
+
+  @media (max-width: 640px) {
+    .pl__top span:last-child { letter-spacing: .12em; }
+    .pl__photo { width: clamp(120px, 38vw, 170px); }
+    .pl__label { top: calc(max(1.6rem, env(safe-area-inset-top)) + 2rem); }
+  }
+</style>

@@ -1,0 +1,46 @@
+---
+/*
+ * Single static route table for every page in every language.
+ * RO lives at the root, EN under /en/, RU under /ru/, with localised slugs (see i18n/routes.ts).
+ */
+import type { GetStaticPaths } from 'astro';
+import { LANGS, SEGMENTS, DEFAULT_LANG, type Lang, type PageKey } from '../i18n/routes';
+import { CARS } from '../data/fleet';
+import Home from '../views/Home.astro';
+import Fleet from '../views/Fleet.astro';
+import CarView from '../views/Car.astro';
+import Services from '../views/Services.astro';
+import Conditions from '../views/Conditions.astro';
+import About from '../views/About.astro';
+import Contact from '../views/Contact.astro';
+import Booking from '../views/Booking.astro';
+import Privacy from '../views/Privacy.astro';
+
+export const getStaticPaths = (() => {
+  const out: { params: { path: string | undefined }; props: { lang: Lang; page: PageKey | 'car'; slug?: string } }[] = [];
+  const join = (lang: Lang, ...parts: string[]) => {
+    const segs = [lang === DEFAULT_LANG ? '' : lang, ...parts].filter(Boolean);
+    return segs.length ? segs.join('/') : undefined;
+  };
+  for (const lang of LANGS) {
+    for (const page of Object.keys(SEGMENTS) as PageKey[]) {
+      out.push({ params: { path: join(lang, SEGMENTS[page][lang]) }, props: { lang, page } });
+    }
+    for (const car of CARS) {
+      out.push({ params: { path: join(lang, SEGMENTS.fleet[lang], car.slug) }, props: { lang, page: 'car', slug: car.slug } });
+    }
+  }
+  return out;
+}) satisfies GetStaticPaths;
+
+const { lang, page, slug } = Astro.props;
+---
+{page === 'home' && <Home lang={lang} />}
+{page === 'fleet' && <Fleet lang={lang} />}
+{page === 'car' && <CarView lang={lang} slug={slug!} />}
+{page === 'services' && <Services lang={lang} />}
+{page === 'conditions' && <Conditions lang={lang} />}
+{page === 'about' && <About lang={lang} />}
+{page === 'contact' && <Contact lang={lang} />}
+{page === 'booking' && <Booking lang={lang} />}
+{page === 'privacy' && <Privacy lang={lang} />}

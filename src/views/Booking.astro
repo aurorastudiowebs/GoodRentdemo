@@ -1,0 +1,160 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import { DICT } from '../i18n/dict';
+import { href, alternates, type Lang } from '../i18n/routes';
+import { CARS, CLASS_ORDER, CLASS_LABEL, tr, fuelLabel } from '../data/fleet';
+import { COMPANY } from '../data/company';
+import { PRIVACY } from '../i18n/privacy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = DICT[lang];
+const b = t.booking;
+const data = await Promise.all(CARS.map(async (c) => ({
+  slug: c.slug,
+  name: `${c.model} ${c.year ?? ''}`.trim(),
+  cls: c.classes,
+  prices: c.prices,
+  spec: [tr(c.gearbox, lang), fuelLabel(c, lang)].filter(Boolean).join(' · '),
+  img: (await getImage({ src: c.image, width: 640, format: 'webp' })).src,
+})));
+const labels = {
+  day: t.common.day, days: t.common.days, perDay: t.common.perDay, minDays: b.minDaysWarn, errors: b.errors,
+  mail: { subject: lang === 'ro' ? 'Cerere de rezervare' : lang === 'ru' ? 'Заявка на бронирование' : 'Booking request',
+    fields: { car: b.carT, from: b.pickupAt, to: b.returnAt, pl: b.pickupLoc, rl: b.returnLoc, days: b.duration, rate: b.rate, total: b.total, name: b.name, phone: b.phone, email: b.email, age: b.age, notes: lang === 'ro' ? 'Mențiuni' : lang === 'ru' ? 'Комментарий' : 'Notes' } },
+};
+---
+<Base lang={lang} page="booking" title={t.meta.booking.title} description={t.meta.booking.desc} alternates={alternates('booking')}>
+  <header class="phead wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href={href(lang, 'home')}>GoodRent</a><span>/</span><span aria-current="page">{t.nav.booking}</span></nav>
+    <div class="phead__grid">
+      <h1 class="display" data-split>{b.title}</h1>
+      <p class="lede" data-reveal>{b.lede}</p>
+    </div>
+  </header>
+
+  <section class="wrap bk" data-module="booking" data-email={COMPANY.email} data-endpoint={COMPANY.forms.endpoint} data-access-key={COMPANY.forms.accessKey} data-sending={t.forms.sending}>
+    <script type="application/json" data-cars set:html={JSON.stringify(data)} />
+    <script type="application/json" data-labels set:html={JSON.stringify(labels)} />
+
+    <form class="bk__form" novalidate>
+      <fieldset>
+        <legend><span class="mono">01</span>{b.trip}</legend>
+        <div class="bk__row">
+          <div class="field"><label for="b-pl">{b.pickupLoc}</label>
+            <select class="input" id="b-pl" name="pl"><option>{b.airport}</option><option>{b.city}</option></select></div>
+          <div class="field"><label for="b-rl">{b.returnLoc}</label>
+            <select class="input" id="b-rl" name="rl"><option>{b.airport}</option><option>{b.city}</option></select></div>
+          <div class="field"><label for="b-from">{b.pickupAt} *</label>
+            <input class="input" id="b-from" name="from" type="datetime-local" required /><span class="err" id="b-from-err"></span></div>
+          <div class="field"><label for="b-to">{b.returnAt} *</label>
+            <input class="input" id="b-to" name="to" type="datetime-local" required /><span class="err" id="b-to-err"></span></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="mono">02</span>{b.carT}</legend>
+        <div class="field"><label for="b-car">{b.chooseCar} *</label>
+          <select class="input" id="b-car" name="car" required>
+            {CLASS_ORDER.map((k) => (
+              <optgroup label={CLASS_LABEL[k][lang]}>
+                {CARS.filter((c) => c.classes[0] === k).map((c) => <option value={c.slug}>{c.model} {c.year} — {t.common.from} €{c.from}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="mono">03</span>{b.driver}</legend>
+        <div class="bk__row">
+          <div class="field"><label for="b-name">{b.name} *</label><input class="input" id="b-name" name="name" autocomplete="name" required /><span class="err" id="b-name-err"></span></div>
+          <div class="field"><label for="b-phone">{b.phone} *</label><input class="input" id="b-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required /><span class="err" id="b-phone-err"></span></div>
+          <div class="field"><label for="b-email">{b.email} *</label><input class="input" id="b-email" name="email" type="email" autocomplete="email" required /><span class="err" id="b-email-err"></span></div>
+          <div class="field"><label for="b-age">{b.age} *</label><input class="input" id="b-age" name="age" type="number" inputmode="numeric" min="21" max="99" required /><span class="err" id="b-age-err"></span></div>
+        </div>
+        <div class="field"><label for="b-notes">{b.notes}</label><textarea class="input" id="b-notes" name="notes"></textarea></div>
+      </fieldset>
+      <!-- Honeypot: invisible to people, tempting to bots. -->
+      <div class="hp" aria-hidden="true"><label>Website <input name="botcheck" type="text" tabindex="-1" autocomplete="off" /></label></div>
+      <p class="dim bk__consent">{b.consent} <a class="link-u" href={href(lang, 'privacy')}>{PRIVACY[lang].nav}</a></p>
+    </form>
+
+    <aside class="bk__sum" aria-labelledby="sum-t">
+      <div class="bk__card">
+        <div class="bk__img"><img data-s-img alt="" width="640" height="427" /></div>
+        <h2 id="sum-t" class="kicker">{b.summary}</h2>
+        <p class="bk__car" data-s-name></p>
+        <p class="mono dim bk__spec" data-s-spec></p>
+        <dl>
+          <div><dt>{b.duration}</dt><dd data-s-days>—</dd></div>
+          <div><dt>{b.rate}</dt><dd data-s-rate>—</dd></div>
+          <div class="bk__total"><dt>{b.total}</dt><dd data-s-total aria-live="polite">—</dd></div>
+        </dl>
+        <p class="bk__warn" data-s-warn hidden>{b.minDaysWarn}</p>
+        <button class="btn btn--signal btn--lg" type="button" data-submit>{b.submit} <Arrow /></button>
+        <p class="mono dim bk__or">{COMPANY.phones.map((p) => <a class="link-u" href={`tel:${p.tel}`}>{p.display}</a>)}</p>
+      </div>
+      <div class="bk__done" data-done hidden tabindex="-1" role="status">
+        <div data-state="sent" hidden>
+          <p class="h3">{t.forms.bookOkT}</p>
+          <p class="dim">{t.forms.bookOkD}</p>
+          <div class="bk__doneacts">
+            <button class="btn" type="button" data-edit>{t.forms.another}</button>
+          </div>
+        </div>
+        <div data-state="failed" hidden>
+          <p class="h3">{t.forms.failT}</p>
+          <p class="dim">{t.forms.failD}</p>
+          <div class="bk__doneacts">
+            <a class="btn btn--signal" data-mail-link href={`mailto:${COMPANY.email}`}>{t.forms.openMail}</a>
+            <button class="btn" type="button" data-copy data-copied={b.copied}>{b.copy}</button>
+            <a class="btn" href={`tel:${COMPANY.phones[0].tel}`}>{t.common.call}</a>
+          </div>
+        </div>
+        <div data-state="mailto" hidden>
+          <p class="h3">{b.sentT}</p>
+          <p class="dim">{b.sentD.replace('{email}', COMPANY.email)}</p>
+          <div class="bk__doneacts">
+            <button class="btn" type="button" data-copy data-copied={b.copied}>{b.copy}</button>
+            <button class="btn" type="button" data-edit>{b.againe}</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </section>
+</Base>
+
+<style>
+  .bk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); gap: 3rem clamp(2rem, 6vw, 6rem); padding-bottom: clamp(5rem, 10vw, 9rem); align-items: start; }
+  fieldset { border: 0; padding: 0; margin: 0 0 3rem; display: grid; gap: 1.25rem; }
+  legend { display: flex; gap: 1rem; align-items: baseline; font-size: var(--t-xl); letter-spacing: -.03em; margin-bottom: 1.5rem; padding: 0; width: 100%; border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
+  legend .mono { font-size: var(--t-xs); color: var(--signal); }
+  .bk__row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1.5rem; }
+  .bk__consent { font-size: var(--t-xs); }
+  .bk__sum { position: sticky; top: calc(var(--header-h) + 1.5rem); }
+  .bk__card, .bk__done { border: 1px solid var(--line); border-radius: 4px; padding: 1.5rem; display: grid; gap: 1rem; background: var(--asphalt); }
+  .bk__img { aspect-ratio: 3/2; overflow: hidden; border-radius: 2px; margin: -1.5rem -1.5rem .5rem; background: var(--asphalt-2); }
+  .bk__img img { width: 100%; height: 100%; object-fit: cover; }
+  .bk__car { font-size: 1.6rem; letter-spacing: -.035em; line-height: 1.1; }
+  .bk__spec { font-size: var(--t-xs); margin-top: -.5rem; }
+  .bk dl { margin: 0; display: grid; }
+  .bk dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-top: 1px solid var(--line); }
+  .bk dt { font-family: var(--f-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+  .bk dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .bk__total dd { font-size: 2rem; letter-spacing: -.05em; color: var(--signal); line-height: 1; }
+  .bk__warn { color: #ffb36b; font-size: var(--t-sm); }
+  .bk__or { display: flex; justify-content: center; gap: 1.25rem; font-size: var(--t-xs); flex-wrap: wrap; }
+  .bk__done { margin-top: 1rem; border-color: var(--signal); }
+  .bk__doneacts { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: .5rem; }
+  .bk__done [data-state] { display: grid; gap: 1rem; }
+  .bk__done:has([data-state='failed']:not([hidden])) { border-color: #ff8a8a; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  @media (max-width: 1000px) {
+    .bk { grid-template-columns: 1fr; }
+    .bk__sum { position: static; }
+  }
+  @media (max-width: 600px) { .bk__row { grid-template-columns: 1fr; } }
+</style>

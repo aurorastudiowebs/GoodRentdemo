@@ -1,0 +1,7 @@
+---
+interface Props { diag?: boolean; class?: string }
+const { diag, class: cls = 'arr' } = Astro.props;
+---
+<svg class={cls} viewBox="0 0 16 16" fill="none" aria-hidden="true" style={diag ? 'transform:rotate(-45deg);display:inline-block;width:.85em;height:.85em;vertical-align:-1px' : undefined}>
+  <path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.4" />
+</svg>

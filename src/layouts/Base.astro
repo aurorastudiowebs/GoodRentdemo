@@ -1,0 +1,179 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import { DICT } from '../i18n/dict';
+import { LANGS, HTML_LANG, OG_LOCALE, href, type Lang, type PageKey } from '../i18n/routes';
+import { COMPANY } from '../data/company';
+import { PRIVACY } from '../i18n/privacy';
+import Arrow from '../components/Arrow.astro';
+import Preloader from '../components/Preloader.astro';
+
+interface Props {
+  lang: Lang;
+  page: PageKey | '404';
+  title: string;
+  description: string;
+  alternates?: Record<Lang, string>;
+  ogImage?: string;
+  jsonld?: object | object[];
+}
+const { lang, page, title, description, alternates, ogImage, jsonld } = Astro.props;
+const t = DICT[lang];
+const site = Astro.site!;
+const canonical = new URL(Astro.url.pathname, site).href;
+const og = new URL(ogImage ?? '/og.jpg', site).href;
+const navItems: { key: PageKey; label: string }[] = [
+  { key: 'fleet', label: t.nav.fleet },
+  { key: 'services', label: t.nav.services },
+  { key: 'conditions', label: t.nav.conditions },
+  { key: 'about', label: t.nav.about },
+  { key: 'contact', label: t.nav.contact },
+];
+const langHref = (l: Lang) => alternates?.[l] ?? href(l, 'home');
+const ld = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [];
+---
+<!doctype html>
+<html lang={HTML_LANG[lang]} data-page={page}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {alternates && LANGS.map((l) => <link rel="alternate" hreflang={HTML_LANG[l]} href={new URL(alternates[l], site).href} />)}
+    {alternates && <link rel="alternate" hreflang="x-default" href={new URL(alternates.ro, site).href} />}
+    <meta name="theme-color" content="#0a0a0b" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GoodRent" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/fonts/manrope-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <!-- Upright serif digits only, for the preloader counter (a few KB). -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&text=0123456789&display=swap"
+    />
+    {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        // Preloader gate: first page view of the browser session only, never for reduced motion.
+        try {
+          if (!sessionStorage.getItem('gr-preloaded') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            d.classList.add('preload');
+            // Fail-safe: if the preloader script never runs, never leave the page covered.
+            setTimeout(function () { if (d.classList.contains('preload') && !d.classList.contains('pl-run')) { d.classList.remove('preload'); var h = document.querySelector('.hero'); if (h) h.classList.add('is-entered'); } }, 4500);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <Preloader lang={lang} />
+    <a class="skip" href="#main">{t.skip}</a>
+    <div class="wipe" aria-hidden="true"></div>
+
+    <header class="hdr" data-hdr>
+      <div class="hdr__in">
+        <a class="hdr__logo" href={href(lang, 'home')} aria-label={`GoodRent — ${t.nav.home}`}>
+          <img src="/logo.svg" alt="GoodRent" width="216" height="71" />
+        </a>
+        <nav class="hdr__nav" aria-label="Main">
+          {navItems.map((n) => <a href={href(lang, n.key)} aria-current={page === n.key ? 'page' : undefined}>{n.label}</a>)}
+        </nav>
+        <div class="hdr__tools">
+          <a class="hdr__phone tnum" href={`tel:${COMPANY.phones[0].tel}`}>{COMPANY.phones[0].display}</a>
+          <nav class="lang" aria-label="Language">
+            {LANGS.map((l) => (
+              <a href={langHref(l)} hreflang={HTML_LANG[l]} lang={HTML_LANG[l]} aria-current={l === lang ? 'true' : undefined} data-astro-reload>
+                {l}<span class="sr-only"> — {DICT[l].langName}</span>
+              </a>
+            ))}
+          </nav>
+          <a class="btn btn--signal btn--book" href={href(lang, 'booking')}>{t.nav.booking}</a>
+          <button class="burger" type="button" aria-expanded="false" aria-controls="menu" data-burger>
+            <span></span><span></span>
+            <span class="sr-only">{t.nav.menu}</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="menu" id="menu" data-menu>
+      <nav class="menu__nav" aria-label="Mobile">
+        {[{ key: 'home' as PageKey, label: t.nav.home }, ...navItems, { key: 'booking' as PageKey, label: t.nav.booking }].map((n, i) => (
+          <a href={href(lang, n.key)} aria-current={page === n.key ? 'page' : undefined}><small>0{i + 1}</small>{n.label}</a>
+        ))}
+      </nav>
+      <div class="menu__foot">
+        {COMPANY.phones.map((p) => <a class="tnum" href={`tel:${p.tel}`}>{p.display}</a>)}
+        <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+      </div>
+    </div>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="ftr">
+      <div class="wrap">
+        <div class="ftr__grid">
+          <div>
+            <img src="/logo.svg" alt="GoodRent" width="160" height="53" loading="lazy" />
+            <p class="ftr__tag">{t.footer.tagline}</p>
+          </div>
+          <div>
+            <h2>{t.footer.pages}</h2>
+            <ul>
+              {navItems.map((n) => <li><a href={href(lang, n.key)}>{n.label}</a></li>)}
+              <li><a href={href(lang, 'booking')}>{t.nav.booking}</a></li>
+              <li><a href={href(lang, 'privacy')}>{PRIVACY[lang].nav}</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>{t.footer.contact}</h2>
+            <ul>
+              {COMPANY.phones.map((p) => <li><a class="tnum" href={`tel:${p.tel}`}>{p.display}</a></li>)}
+              <li><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></li>
+              <li class="dim">{t.contact.hoursText}</li>
+            </ul>
+          </div>
+          <div>
+            <h2>{t.contact.address}</h2>
+            <p class="dim" style="max-width:26ch">{t.contact.addressText}</p>
+            <ul style="margin-top:1rem">
+              {COMPANY.social.map((s) => <li><a href={s.url} target="_blank" rel="noopener">{s.name} <Arrow diag /></a></li>)}
+            </ul>
+          </div>
+        </div>
+        <p class="ftr__mark" aria-hidden="true">Good<span>.</span>Rent</p>
+        <div class="ftr__base">
+          <span>© {new Date().getFullYear()} {COMPANY.legal}. {t.footer.rights}</span>
+          <span>{t.footer.payments}</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      import { runPreloader } from '../scripts/preloader';
+      import { boot } from '../scripts/app';
+      runPreloader();
+      boot();
+    </script>
+  </body>
+</html>

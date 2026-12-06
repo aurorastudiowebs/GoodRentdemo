@@ -1,0 +1,973 @@
+[
+ {
+  "slug": "hyundai-elantra-2026",
+  "name": "HYUNDAI ELANTRA 2026",
+  "classes": [
+   "econom"
+  ],
+  "source": "https://goodrent.md/hyundai-elantra-2026/",
+  "prices": [
+   45,
+   42,
+   37,
+   33,
+   30
+  ],
+  "color": "Alb",
+  "body": "Sedan",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2026,
+  "image": "bh372slr8v.jpg"
+ },
+ {
+  "slug": "hyundai-accent-2020",
+  "name": "HYUNDAI ACCENT 2020",
+  "classes": [
+   "econom"
+  ],
+  "source": "https://goodrent.md/hyundai-accent-2020/",
+  "prices": [
+   35,
+   33,
+   30,
+   27,
+   25
+  ],
+  "color": "Alb",
+  "body": "Sedan",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2020,
+  "image": "ayhytmcu2j.jpg"
+ },
+ {
+  "slug": "kia-ceed-sw-2025",
+  "name": "KIA CEED SW 2025",
+  "classes": [
+   "econom"
+  ],
+  "source": "https://goodrent.md/kia-ceed-sw-2025/",
+  "prices": [
+   42,
+   38,
+   35,
+   33,
+   30
+  ],
+  "color": "Grey",
+  "body": "Universal",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2025,
+  "image": "8xliy0709f.jpg"
+ },
+ {
+  "slug": "toyota-corolla-2026",
+  "name": "TOYOTA COROLLA 2026",
+  "classes": [
+   "econom"
+  ],
+  "source": "https://goodrent.md/toyota-corolla-2026/",
+  "prices": [
+   45,
+   40,
+   37,
+   33,
+   30
+  ],
+  "color": "Alb",
+  "body": "Sedan",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2026,
+  "image": "i12o93eyol.jpg"
+ },
+ {
+  "slug": "suzuki-vitara-2026-4x4",
+  "name": "SUZUKI VITARA 2026 4X4",
+  "classes": [
+   "econom",
+   "suv"
+  ],
+  "source": "https://goodrent.md/suzuki-vitara-2026-4x4/new/",
+  "prices": [
+   45,
+   42,
+   38,
+   35,
+   33
+  ],
+  "color": "Dark grey",
+  "body": "Crossover",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2026,
+  "image": "4e9jg33tvx.jpg"
+ },
+ {
+  "slug": "renault-megane-diesel-2023",
+  "name": "RENAULT MEGANE DIESEL 2023",
+  "classes": [
+   "econom"
+  ],
+  "source": "https://goodrent.md/renault-megane-diesel-2023/",
+  "prices": [
+   42,
+   38,
+   35,
+   33,
+   30
+  ],
+  "color": "Alb",
+  "body": "Sedan",
+  "fuel": "Diesel",
+  "gearbox": "Automat",
+  "year": 2023,
+  "image": "rhvjdecm0u.jpg"
+ },
+ {
+  "slug": "toyota-corolla-2023",
+  "name": "TOYOTA COROLLA 2023",
+  "classes": [
+   "econom"
+  ],
+  "source": "https://goodrent.md/toyota-corolla-2023/",
+  "prices": [
+   42,
+   37,
+   33,
+   30,
+   28
+  ],
+  "color": "Silver",
+  "body": "Sedan",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2023,
+  "image": "c9photbv7y.jpg"
+ },
+ {
+  "slug": "skoda-octavia-2024",
+  "name": "SKODA OCTAVIA 2024",
+  "classes": [
+   "econom",
+   "business"
+  ],
+  "source": "https://goodrent.md/skoda-octavia-2024/new/",
+  "prices": [
+   55,
+   50,
+   45,
+   40,
+   35
+  ],
+  "color": "Silver",
+  "body": "Sedan",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2024,
+  "image": "u_8dn3vg3y.jpg"
+ },
+ {
+  "slug": "skoda-scala-2022",
+  "name": "SKODA SCALA 2022",
+  "classes": [
+   "econom"
+  ],
+  "source": "https://goodrent.md/skoda-scala-2022/",
+  "prices": [
+   42,
+   37,
+   33,
+   30,
+   27
+  ],
+  "color": "Alb",
+  "body": "Hatchback",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2022,
+  "image": "ytjkh5g71d.jpg"
+ },
+ {
+  "slug": "skoda-octavia-2021",
+  "name": "SKODA OCTAVIA 2021",
+  "classes": [
+   "econom",
+   "business"
+  ],
+  "source": "https://goodrent.md/skoda-octavia-2021/",
+  "prices": [
+   50,
+   45,
+   40,
+   35,
+   30
+  ],
+  "color": "Negru",
+  "body": "Sedan",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2021,
+  "image": "icvkoe0pgz.jpg"
+ },
+ {
+  "slug": "skoda-rapid-2019",
+  "name": "SKODA RAPID 2019",
+  "classes": [
+   "econom"
+  ],
+  "source": "https://goodrent.md/skoda-rapid-2019/",
+  "prices": [
+   35,
+   30,
+   28,
+   25,
+   23
+  ],
+  "color": "Silver",
+  "body": "Hatchback",
+  "fuel": "Benzin",
+  "gearbox": "Mecanic",
+  "year": 2019,
+  "image": "ajg6hsjc3h.jpg"
+ },
+ {
+  "slug": "kia-ceed-sw-2018",
+  "name": "KIA CEED SW 2018",
+  "classes": [
+   "econom"
+  ],
+  "source": "https://goodrent.md/kia-ceed-sw-2018/",
+  "prices": [
+   35,
+   33,
+   30,
+   27,
+   25
+  ],
+  "color": "Dark grey",
+  "body": "Van",
+  "fuel": "Benzin",
+  "gearbox": "Mecanic",
+  "year": 2018,
+  "image": "42ecs7zns9.jpg"
+ },
+ {
+  "slug": "skoda-octavia-2018",
+  "name": "SKODA OCTAVIA 2018",
+  "classes": [
+   "econom"
+  ],
+  "source": "https://goodrent.md/skoda-octavia-2018/",
+  "prices": [
+   40,
+   35,
+   30,
+   27,
+   25
+  ],
+  "color": "Gold",
+  "body": "Hatchback",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2018,
+  "image": "h7re1i15lf.jpg"
+ },
+ {
+  "slug": "hyundai-elantra-2020",
+  "name": "HYUNDAI ELANTRA 2020",
+  "classes": [
+   "econom"
+  ],
+  "source": "https://goodrent.md/hyundai-elantra-2020/",
+  "prices": [
+   42,
+   37,
+   33,
+   30,
+   28
+  ],
+  "color": "Grey",
+  "body": "Sedan",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2020,
+  "image": "4en4io06ee.jpg"
+ },
+ {
+  "slug": "skoda-fabia-2020",
+  "name": "SKODA FABIA 2020",
+  "classes": [
+   "econom"
+  ],
+  "source": "https://goodrent.md/skoda-fabia-2020/",
+  "prices": [
+   33,
+   30,
+   27,
+   25,
+   23
+  ],
+  "color": "Alb",
+  "body": "Hatchback",
+  "fuel": "Benzin",
+  "gearbox": "Mecanic",
+  "year": 2020,
+  "image": "00d976t5aj.jpg"
+ },
+ {
+  "slug": "volkswagen-polo-2019",
+  "name": "VOLKSWAGEN POLO 2019",
+  "classes": [
+   "econom"
+  ],
+  "source": "https://goodrent.md/volkswagen-polo-2019/",
+  "prices": [
+   35,
+   30,
+   27,
+   25,
+   23
+  ],
+  "color": "Dark grey",
+  "body": "Sedan",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2019,
+  "image": "zgxalf265x.jpg"
+ },
+ {
+  "slug": "hyundai-creta-2019",
+  "name": "HYUNDAI CRETA 2019",
+  "classes": [
+   "econom"
+  ],
+  "source": "https://goodrent.md/hyundai-creta-2019/new/new/new/",
+  "prices": [
+   45,
+   40,
+   37,
+   35,
+   33
+  ],
+  "color": "Grey",
+  "body": "Crossover",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2019,
+  "image": "e4mf6muz98.jpg"
+ },
+ {
+  "slug": "hyundai-elantra-2018-business",
+  "name": "HYUNDAI ELANTRA 2018 BUSINESS",
+  "classes": [
+   "econom"
+  ],
+  "source": "https://goodrent.md/hyundai-elantra-2018-business/new/",
+  "prices": [
+   37,
+   33,
+   30,
+   27,
+   25
+  ],
+  "color": "Alb",
+  "body": "Sedan",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2018,
+  "image": "ru5_d9em_v.jpg"
+ },
+ {
+  "slug": "kia-ceed-2018",
+  "name": "KIA CEED 2018",
+  "classes": [
+   "econom"
+  ],
+  "source": "https://goodrent.md/kia-ceed-2018/",
+  "prices": [
+   33,
+   30,
+   27,
+   25,
+   23
+  ],
+  "color": "Gold",
+  "body": "Hatchback",
+  "fuel": "Benzin",
+  "gearbox": "Mecanic",
+  "year": 2018,
+  "image": "t7l74u3kcg.jpg"
+ },
+ {
+  "slug": "skoda-kodiaq-2023-7-seats",
+  "name": "SKODA KODIAQ 2023, 7-seats",
+  "classes": [
+   "suv"
+  ],
+  "source": "https://goodrent.md/skoda-kodiaq-2023-7-seats/",
+  "prices": [
+   70,
+   65,
+   60,
+   55,
+   50
+  ],
+  "color": "Negru",
+  "body": "SUV",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2023,
+  "image": "sr4n46i3z8.jpg"
+ },
+ {
+  "slug": "skoda-kodiaq-2026",
+  "name": "SKODA KODIAQ 2026",
+  "classes": [
+   "suv"
+  ],
+  "source": "https://goodrent.md/skoda-kodiaq-2026/",
+  "prices": [
+   75,
+   70,
+   65,
+   60,
+   55
+  ],
+  "color": "Silver",
+  "body": "Crossover",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2026,
+  "image": "lk0ilczjj5.jpg"
+ },
+ {
+  "slug": "bmw-x5-2022-plugin-hybrid",
+  "name": "BMW X5 2022 PLUGIN HYBRID",
+  "classes": [
+   "suv",
+   "business"
+  ],
+  "source": "https://goodrent.md/bmw-x5-2022-plugin-hybrid/",
+  "prices": [
+   120,
+   110,
+   100,
+   90,
+   80
+  ],
+  "color": "Negru",
+  "body": "Crossover",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2022,
+  "image": "esdge0czzx.jpg"
+ },
+ {
+  "slug": "kia-sportage-2022-new",
+  "name": "KIA SPORTAGE 2022 NEW",
+  "classes": [
+   "suv"
+  ],
+  "source": "https://goodrent.md/kia-sportage-2022-new/",
+  "prices": [
+   60,
+   55,
+   50,
+   45,
+   40
+  ],
+  "color": "Dark grey",
+  "body": "Crossover",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2022,
+  "image": "i5053si4xt.jpg"
+ },
+ {
+  "slug": "bmw-x5-2022",
+  "name": "BMW X5 2022",
+  "classes": [
+   "suv"
+  ],
+  "source": "https://goodrent.md/bmw-x5-2022/",
+  "prices": [
+   120,
+   110,
+   100,
+   90,
+   80
+  ],
+  "color": "Alb",
+  "body": "SUV",
+  "fuel": "Diesel",
+  "gearbox": "Automat",
+  "year": 2022,
+  "image": "0sd2yxchmv.jpg"
+ },
+ {
+  "slug": "toyota-rav4-2022",
+  "name": "TOYOTA RAV4, 2022",
+  "classes": [
+   "suv"
+  ],
+  "source": "https://goodrent.md/toyota-rav4-2022/",
+  "prices": [
+   65,
+   60,
+   55,
+   50,
+   45
+  ],
+  "color": "Negru",
+  "body": "Crossover",
+  "fuel": "Benzin",
+  "gearbox": null,
+  "year": 2022,
+  "image": "8nd7fx2agi.jpg"
+ },
+ {
+  "slug": "toyota-prado-2022-diesel",
+  "name": "TOYOTA PRADO 2022 DIESEL",
+  "classes": [
+   "suv"
+  ],
+  "source": "https://goodrent.md/toyota-prado-2022-diesel/",
+  "prices": [
+   90,
+   85,
+   80,
+   75,
+   70
+  ],
+  "color": "Negru",
+  "body": "SUV",
+  "fuel": "Diesel",
+  "gearbox": "Automat",
+  "year": 2022,
+  "image": "4bje6_8bk3.jpg"
+ },
+ {
+  "slug": "bmw-x7-2021",
+  "name": "BMW X7 2021",
+  "classes": [
+   "suv"
+  ],
+  "source": "https://goodrent.md/bmw-x7-2021/",
+  "prices": [
+   160,
+   150,
+   140,
+   130,
+   120
+  ],
+  "color": "Negru",
+  "body": "SUV",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2021,
+  "image": "b3nkij853t.jpg"
+ },
+ {
+  "slug": "hyundai-tucson-2022",
+  "name": "HYUNDAI TUCSON 2022",
+  "classes": [
+   "suv"
+  ],
+  "source": "https://goodrent.md/hyundai-tucson-2022/",
+  "prices": [
+   65,
+   60,
+   55,
+   50,
+   45
+  ],
+  "color": "Alb",
+  "body": "Crossover",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2022,
+  "image": "m_8sd0268u.jpg"
+ },
+ {
+  "slug": "skoda-kodiaq-2021-7-seats",
+  "name": "SKODA KODIAQ 2021, 7 SEATS",
+  "classes": [
+   "suv"
+  ],
+  "source": "https://goodrent.md/skoda-kodiaq-2021-7-seats/",
+  "prices": [
+   65,
+   60,
+   55,
+   50,
+   45
+  ],
+  "color": "Negru",
+  "body": "SUV",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2021,
+  "image": "grbcsvca52.jpg"
+ },
+ {
+  "slug": "hyundai-tucson-2020",
+  "name": "HYUNDAI TUCSON 2020",
+  "classes": [
+   "suv"
+  ],
+  "source": "https://goodrent.md/hyundai-tucson-2020/",
+  "prices": [
+   55,
+   50,
+   45,
+   40,
+   35
+  ],
+  "color": "Dark grey",
+  "body": "Crossover",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2020,
+  "image": "sodyauedis.jpg"
+ },
+ {
+  "slug": "volkswagen-tiguan",
+  "name": "VOLKSWAGEN TIGUAN",
+  "classes": [
+   "suv"
+  ],
+  "source": "https://goodrent.md/volkswagen-tiguan-2019/",
+  "prices": [
+   60,
+   55,
+   50,
+   45,
+   40
+  ],
+  "color": "Negru",
+  "body": "Crossover",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2019,
+  "image": "d0363m5ayc.jpg"
+ },
+ {
+  "slug": "lexus-rx",
+  "name": "LEXUS RX",
+  "classes": [
+   "suv",
+   "business"
+  ],
+  "source": "https://goodrent.md/lexus-rx/",
+  "prices": [
+   80,
+   75,
+   70,
+   65,
+   60
+  ],
+  "color": "Negru",
+  "body": "SUV",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2018,
+  "image": "vzmst7s8ng.jpg"
+ },
+ {
+  "slug": "toyota-rav4-hybrid",
+  "name": "TOYOTA RAV4 HYBRID",
+  "classes": [
+   "suv"
+  ],
+  "source": "https://goodrent.md/toyota-rav4-2018/",
+  "prices": [
+   55,
+   50,
+   45,
+   40,
+   35
+  ],
+  "color": "Dark grey",
+  "body": "Crossover",
+  "fuel": "Hybrid",
+  "gearbox": "Automat",
+  "year": 2018,
+  "image": "prf7v3y2_2.jpg"
+ },
+ {
+  "slug": "hyundai-tucson-2020-diesel",
+  "name": "HYUNDAI TUCSON 2020 DIESEL",
+  "classes": [
+   "suv"
+  ],
+  "source": "https://goodrent.md/hyundai-tucson-2020-diesel/",
+  "prices": [
+   60,
+   55,
+   50,
+   45,
+   40
+  ],
+  "color": "Alb",
+  "body": "Crossover",
+  "fuel": "Diesel",
+  "gearbox": "Automat",
+  "year": 2020,
+  "image": "sp5tu1xtl_.jpg"
+ },
+ {
+  "slug": "toyota-rav4-restyling-hybrid",
+  "name": "TOYOTA RAV4 RESTYLING HYBRID",
+  "classes": [
+   "suv"
+  ],
+  "source": "https://goodrent.md/toyota-rav4-2019-hybrid/",
+  "prices": [
+   60,
+   55,
+   50,
+   45,
+   40
+  ],
+  "color": "Alb",
+  "body": "Crossover",
+  "fuel": "Hybrid",
+  "gearbox": "Automat",
+  "year": 2019,
+  "image": "anaemlgfrr.jpg"
+ },
+ {
+  "slug": "hyundai-creta",
+  "name": "HYUNDAI CRETA",
+  "classes": [
+   "suv"
+  ],
+  "source": "https://goodrent.md/hyundai-creta-2019/new/",
+  "prices": [
+   45,
+   40,
+   37,
+   35,
+   33
+  ],
+  "color": "Grey",
+  "body": "Crossover",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2019,
+  "image": "sg0xbuyava.jpg"
+ },
+ {
+  "slug": "toyota-land-cruiser-prado-2019",
+  "name": "TOYOTA LAND CRUISER PRADO 2019",
+  "classes": [
+   "suv"
+  ],
+  "source": "https://goodrent.md/toyota-land-cruiser-prado/",
+  "prices": [
+   80,
+   75,
+   70,
+   65,
+   60
+  ],
+  "color": "Negru",
+  "body": "SUV",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2019,
+  "image": "by7u86odlj.jpg"
+ },
+ {
+  "slug": "bmw-520d-2022",
+  "name": "BMW 520D 2022",
+  "classes": [
+   "business"
+  ],
+  "source": "https://goodrent.md/bmw-520d-2022/",
+  "prices": [
+   80,
+   75,
+   70,
+   65,
+   60
+  ],
+  "color": "Negru",
+  "body": "Sedan",
+  "fuel": "Diesel",
+  "gearbox": "Automat",
+  "year": 2022,
+  "image": "58a0laufp9.jpg"
+ },
+ {
+  "slug": "mercedes-e-class-2022",
+  "name": "MERCEDES E-CLASS, 2022",
+  "classes": [
+   "business"
+  ],
+  "source": "https://goodrent.md/mercedes-e-class-2022/",
+  "prices": [
+   80,
+   75,
+   70,
+   65,
+   60
+  ],
+  "color": "Negru",
+  "body": "Sedan",
+  "fuel": "Diesel",
+  "gearbox": "Automat",
+  "year": 2022,
+  "image": "yh7ycrt7l7.jpg"
+ },
+ {
+  "slug": "bmw-520d-restyling-2021",
+  "name": "BMW 520D RESTYLING 2021",
+  "classes": [
+   "business"
+  ],
+  "source": "https://goodrent.md/new-bmw-520d-restyling-2021/",
+  "prices": [
+   80,
+   75,
+   70,
+   65,
+   60
+  ],
+  "color": "Grey",
+  "body": "Sedan",
+  "fuel": "Diesel",
+  "gearbox": "Automat",
+  "year": 2021,
+  "image": "b4kn_v64si.jpg"
+ },
+ {
+  "slug": "mercedes-e-class-2020",
+  "name": "MERCEDES E-CLASS, 2020",
+  "classes": [
+   "business"
+  ],
+  "source": "https://goodrent.md/mercedes-e-class-2020/",
+  "prices": [
+   70,
+   65,
+   60,
+   55,
+   50
+  ],
+  "color": "Alb",
+  "body": "Sedan",
+  "fuel": "Diesel",
+  "gearbox": "Automat",
+  "year": 2020,
+  "image": "o_71payj4o.jpg"
+ },
+ {
+  "slug": "skoda-superb-2022",
+  "name": "SKODA SUPERB 2022",
+  "classes": [
+   "business"
+  ],
+  "source": "https://goodrent.md/skoda-superb-2022/",
+  "prices": [
+   60,
+   55,
+   50,
+   45,
+   40
+  ],
+  "color": "Negru",
+  "body": "Sedan",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2022,
+  "image": "3zhxfvvbgl.jpg"
+ },
+ {
+  "slug": "volkswagen-passat-2021",
+  "name": "VOLKSWAGEN PASSAT 2021",
+  "classes": [
+   "business"
+  ],
+  "source": "https://goodrent.md/volkswagen-passat-2021/",
+  "prices": [
+   55,
+   50,
+   45,
+   40,
+   35
+  ],
+  "color": "Dark grey",
+  "body": "Sedan",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2021,
+  "image": "ixobmf81p_.jpg"
+ },
+ {
+  "slug": "toyota-land-cruiser-prado",
+  "name": "TOYOTA LAND CRUISER PRADO",
+  "classes": [
+   "business"
+  ],
+  "source": "https://goodrent.md/toyota-land-cruiser-prado/new/",
+  "prices": [
+   80,
+   75,
+   70,
+   65,
+   60
+  ],
+  "color": "Negru",
+  "body": "SUV",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2018,
+  "image": "i7z7k1_r79.jpg"
+ },
+ {
+  "slug": "skoda-kodiaq-2026-7-seats",
+  "name": "SKODA KODIAQ 2026 7-SEATS",
+  "classes": [
+   "minivan"
+  ],
+  "source": "https://goodrent.md/skoda-kodiaq-2026-7-seats/",
+  "prices": [
+   75,
+   70,
+   65,
+   60,
+   55
+  ],
+  "color": "Silver",
+  "body": "Crossover",
+  "fuel": "Benzin",
+  "gearbox": "Automat",
+  "year": 2026,
+  "image": "hft67dp7m_.jpg"
+ },
+ {
+  "slug": "hyundai-h1-2018-8-locuri",
+  "name": "HYUNDAI H1 2018, 8 locuri",
+  "classes": [
+   "minivan"
+  ],
+  "source": "https://goodrent.md/hyundai-h1-2018-8-locuri/",
+  "prices": [
+   70,
+   65,
+   60,
+   55,
+   50
+  ],
+  "color": "Negru",
+  "body": "Minivan",
+  "fuel": "Diesel",
+  "gearbox": "Automat",
+  "year": 2018,
+  "image": "ivpopkg5o8.jpg"
+ }
+]

@@ -1,0 +1,93 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import CallBand from '../components/CallBand.astro';
+import Reviews from '../components/Reviews.astro';
+import { DICT } from '../i18n/dict';
+import { href, alternates, type Lang } from '../i18n/routes';
+import { carBySlug } from '../data/fleet';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = DICT[lang];
+const a = t.about;
+const hero = carBySlug('bmw-x7-2021')!;
+const strip = ['mercedes-e-class-2022', 'lexus-rx', 'bmw-520d-2022', 'toyota-prado-2022-diesel'].map((s) => carBySlug(s)!);
+---
+<Base lang={lang} page="about" title={t.meta.about.title} description={t.meta.about.desc} alternates={alternates('about')}>
+  <header class="phead wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href={href(lang, 'home')}>GoodRent</a><span>/</span><span aria-current="page">{t.nav.about}</span></nav>
+    <h1 class="display about__t" data-split>{a.title}</h1>
+  </header>
+
+  <section class="wrap about__lead">
+    <figure class="about__ph" data-clip>
+      <Image src={hero.image} alt={`${hero.model} ${hero.year} — GoodRent, Aeroportul Chișinău`} widths={[800, 1200]} sizes="(min-width: 900px) 55vw, 100vw" loading="eager" />
+      <figcaption class="mono">{hero.model} {hero.year} · KIV</figcaption>
+    </figure>
+    <p class="about__lede" data-reveal>{a.lede}</p>
+  </section>
+
+  <section class="section wrap" aria-label="Timeline">
+    <ol class="tl">
+      {a.timeline.map((e, i) => (
+        <li data-reveal style={`--d:${i * 0.12}s`}>
+          <span class="tl__y">{e.y}</span>
+          <h2 class="h3">{e.t}</h2>
+          <p class="dim">{e.d}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap quotes">
+    <div data-reveal>
+      <p class="kicker">{a.goalT}</p>
+      <blockquote class="serif">“{a.goal}”</blockquote>
+    </div>
+    <div data-reveal style="--d:.12s">
+      <p class="kicker">{a.missionT}</p>
+      <blockquote class="serif">“{a.mission}”</blockquote>
+    </div>
+  </section>
+
+  <section class="section wrap values" aria-labelledby="values-t">
+    <h2 id="values-t" class="h2" data-split>{a.valuesT}</h2>
+    <ol>
+      {a.values.map((v, i) => <li data-reveal style={`--d:${i * 0.06}s`}><span class="mono">{String(i + 1).padStart(2, '0')}</span><p>{v}</p></li>)}
+    </ol>
+    <ul class="promises">
+      {a.promises.map((p) => <li data-reveal>{p}</li>)}
+    </ul>
+  </section>
+
+  <Reviews lang={lang} />
+
+  <CallBand lang={lang} cars={strip} />
+</Base>
+
+<style>
+  .about__t { max-width: 13ch; margin-top: 1.5rem; }
+  .about__lead { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2rem 5rem; align-items: end; }
+  .about__ph { margin: 0; position: relative; aspect-ratio: 3/2; overflow: hidden; border-radius: 4px; }
+  .about__ph img { width: 100%; height: 100%; object-fit: cover; }
+  .about__ph figcaption { position: absolute; left: 1rem; bottom: 1rem; font-size: 11px; letter-spacing: .12em; background: rgb(10 10 11 / .7); padding: .4rem .6rem; }
+  .about__lede { font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); letter-spacing: -.02em; line-height: 1.35; }
+  .tl { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+  .tl li { padding: 2rem 2rem 0 0; display: grid; gap: 1rem; align-content: start; }
+  .tl li + li { border-left: 1px solid var(--line); padding-left: 2rem; }
+  .tl__y { font-size: clamp(3rem, 1.5rem + 5vw, 7rem); letter-spacing: -.06em; line-height: .9; color: var(--signal); }
+  .quotes { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 5rem; }
+  .quotes blockquote { margin: 1.25rem 0 0; font-size: clamp(1.6rem, 1rem + 2vw, 2.75rem); line-height: 1.15; }
+  .values ol { margin-top: 2.5rem; }
+  .values li { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding: 1.25rem 0; border-top: 1px solid var(--line); }
+  .values li p { font-size: var(--t-lg); }
+  .values li .mono { color: var(--signal); font-size: var(--t-xs); padding-top: .4rem; }
+  .promises { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 3rem; }
+  .promises li { border: 1px solid var(--line); border-radius: 999px; padding: .65rem 1.1rem; font-size: var(--t-sm); color: var(--bone-dim); }
+  @media (max-width: 900px) {
+    .about__lead, .quotes { grid-template-columns: 1fr; }
+    .tl { grid-template-columns: 1fr; }
+    .tl li + li { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); margin-top: 2rem; }
+  }
+</style>

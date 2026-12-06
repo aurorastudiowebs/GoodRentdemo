@@ -1,0 +1,15 @@
+{
+  "_comment": "TEST FIXTURE ONLY — placeholder data in the shape of a Google Places API (New) response. Never used in production builds.",
+  "id": "TEST_PLACE_ID",
+  "rating": 4.6,
+  "userRatingCount": 999,
+  "googleMapsUri": "https://maps.google.com/?cid=5344570707210306311",
+  "reviews": [
+    { "rating": 5, "publishTime": "2026-11-20T10:00:00Z", "originalText": { "text": "[Test fixture A] Placeholder review text long enough to pass the curation filter and wrap onto several lines in the card.", "languageCode": "en" }, "authorAttribution": { "displayName": "Test Reviewer A", "uri": "https://example.com/a", "photoUri": null }, "googleMapsUri": "https://example.com/review-a" },
+    { "rating": 4, "publishTime": "2026-10-02T10:00:00Z", "originalText": { "text": "[Test fixture B] Text de test în limba română, suficient de lung pentru filtru: ș ț ă î â.", "languageCode": "ro" }, "authorAttribution": { "displayName": "Test Reviewer B", "uri": "https://example.com/b" }, "googleMapsUri": "https://example.com/review-b" },
+    { "rating": 5, "publishTime": "2026-09-15T10:00:00Z", "originalText": { "text": "[Test fixture C] Тестовый текст на русском языке, достаточно длинный для фильтра отзывов.", "languageCode": "ru" }, "authorAttribution": { "displayName": "Test Reviewer C" } },
+    { "rating": 5, "publishTime": "2026-08-01T10:00:00Z", "originalText": { "text": "[Test fixture D] Another placeholder review used to check horizontal scrolling of the rail.", "languageCode": "en" }, "authorAttribution": { "displayName": "Test Reviewer D" } },
+    { "rating": 3, "publishTime": "2026-12-01T10:00:00Z", "originalText": { "text": "[Test fixture E] Three-star placeholder that the curation filter must exclude from the site.", "languageCode": "en" }, "authorAttribution": { "displayName": "Test Reviewer E (excluded: 3 stars)" } },
+    { "rating": 5, "publishTime": "2026-12-02T10:00:00Z", "originalText": { "text": "Short", "languageCode": "en" }, "authorAttribution": { "displayName": "Test Reviewer F (excluded: no text)" } }
+  ]
+}

@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import { DICT } from '../i18n/dict';
+import { href } from '../i18n/routes';
+const t = DICT.ro;
+const en = DICT.en;
+---
+<Base lang="ro" page="404" title={`404 — ${t.notFound.title} | GoodRent`} description={t.notFound.d}>
+  <section class="nf wrap">
+    <p class="kicker">404 · KIV</p>
+    <h1 class="display">{t.notFound.title}<br /><span class="serif dim" lang="en">{en.notFound.title}</span></h1>
+    <p class="lede">{t.notFound.d}</p>
+    <div class="nf__acts">
+      <a class="btn btn--signal btn--lg" href={href('ro', 'fleet')}>{t.common.viewFleet} <Arrow /></a>
+      <a class="btn btn--lg" href={href('ro', 'home')}>{t.nav.home}</a>
+      <a class="btn btn--lg" href={href('en', 'home')} lang="en">English</a>
+      <a class="btn btn--lg" href={href('ru', 'home')} lang="ru">Русский</a>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { min-height: 80svh; padding-top: calc(var(--header-h) + 6rem); display: grid; gap: 2rem; align-content: center; }
+  .nf__acts { display: flex; flex-wrap: wrap; gap: 1rem; }
+</style>

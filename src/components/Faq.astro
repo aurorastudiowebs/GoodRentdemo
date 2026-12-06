@@ -1,0 +1,44 @@
+---
+import { DICT } from '../i18n/dict';
+import type { Lang } from '../i18n/routes';
+interface Props { lang: Lang }
+const t = DICT[Astro.props.lang];
+---
+<section class="section faq" aria-labelledby="faq-title">
+  <div class="wrap faq__grid">
+    <div class="faq__head">
+      <p class="kicker" data-reveal>{t.faq.kicker}</p>
+      <h2 id="faq-title" class="h2" data-split>{t.faq.title}</h2>
+    </div>
+    <div class="faq__list">
+      {t.faq.items.map((f, i) => (
+        <details name="faq" open={i === 0} data-reveal style={`--d:${i * 0.05}s`}>
+          <summary><span class="mono dim">{String(i + 1).padStart(2, '0')}</span><span class="q">{f.q}</span><i aria-hidden="true"></i></summary>
+          <p class="dim">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq__grid { display: grid; grid-template-columns: minmax(0, 22rem) 1fr; gap: 3rem 5rem; }
+  .faq__head { display: grid; gap: 1rem; align-content: start; position: sticky; top: calc(var(--header-h) + 2rem); }
+  details { border-top: 1px solid var(--line); }
+  details:last-child { border-bottom: 1px solid var(--line); }
+  summary { list-style: none; display: grid; grid-template-columns: 2.5rem 1fr 1.5rem; gap: 1rem; align-items: center; padding: 1.5rem 0; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  .q { font-size: clamp(1.1rem, 1rem + .5vw, 1.4rem); letter-spacing: -.02em; line-height: 1.25; transition: color .25s; }
+  summary:hover .q { color: var(--signal); }
+  summary i { width: 1.25rem; height: 1.25rem; position: relative; }
+  summary i::before, summary i::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: currentColor; transition: transform .4s var(--ease-out); }
+  summary i::after { transform: rotate(90deg); }
+  details[open] summary i::after { transform: rotate(0); }
+  details p { padding: 0 2.5rem 1.75rem 3.5rem; max-width: 62ch; }
+  @media (max-width: 860px) {
+    .faq__grid { grid-template-columns: 1fr; }
+    .faq__head { position: static; }
+    summary { grid-template-columns: 2rem 1fr 1.25rem; }
+    details p { padding: 0 0 1.5rem 3rem; }
+  }
+</style>
